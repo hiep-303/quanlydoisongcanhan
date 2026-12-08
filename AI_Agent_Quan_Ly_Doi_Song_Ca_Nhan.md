@@ -73,31 +73,8 @@ Xây dựng một hệ thống web giúp người dùng quản lý tập trung c
 
 **Giới hạn:** Không được xem nội dung riêng tư như ghi chú, giao dịch tài chính hoặc lịch cá nhân của người dùng nếu không có cơ sở quyền hạn rõ ràng và được ghi nhận. Không lưu mật khẩu dạng văn bản thuần.
 
-### 2.4. AI Assistant
-**Mục đích:** Hỗ trợ người dùng hiểu dữ liệu và lập kế hoạch tốt hơn.
 
-**Chức năng:**
-- Trả lời câu hỏi về cách sử dụng ứng dụng.
-- Tóm tắt công việc và lịch trình dựa trên dữ liệu được người dùng cho phép.
-- Gợi ý sắp xếp công việc theo hạn hoàn thành và mức độ ưu tiên.
-- Hỗ trợ chia mục tiêu lớn thành các bước nhỏ.
-- Phân tích xu hướng hoàn thành thói quen.
-- Tổng hợp thu nhập, chi tiêu và so sánh ngân sách theo kỳ.
-- Đưa ra gợi ý tham khảo để cải thiện việc quản lý thời gian và chi tiêu.
-- Giải thích căn cứ của gợi ý khi có thể, đồng thời nêu rõ giới hạn dữ liệu.
 
-**Giới hạn và nguyên tắc:**
-- Không bịa dữ liệu hoặc khẳng định đã thực hiện thao tác khi chưa thực sự thực hiện.
-- Không tự ý tạo, sửa, hoàn thành hoặc xóa dữ liệu nếu chưa có xác nhận của người dùng.
-- Không dùng dữ liệu của người này để trả lời cho người khác.
-- Không coi gợi ý tài chính hoặc sức khỏe là lời khuyên chuyên môn.
-- Cho phép người dùng tắt tính năng AI và kiểm soát dữ liệu được chia sẻ với AI.
-- Nếu chưa tích hợp API AI, xây dựng giao diện và lớp dịch vụ theo kiến trúc có thể tích hợp sau; phải ghi rõ chức năng nào đang là bản mô phỏng.
-
-### 2.5. Dịch vụ hệ thống (tác nhân phụ trợ)
-Có thể gồm dịch vụ gửi email, dịch vụ thông báo và nhà cung cấp AI bên ngoài. Các dịch vụ này không phải người dùng trực tiếp nhưng tham gia các luồng xử lý khi được cấu hình.
-
----
 
 ## 3. Danh sách chức năng theo phân hệ
 
@@ -208,17 +185,7 @@ Có thể gồm dịch vụ gửi email, dịch vụ thông báo và nhà cung c
 - Có thể xuất báo cáo CSV; chỉ triển khai PDF/XLSX nếu có nhu cầu và thư viện phù hợp.
 - Mọi số liệu phải được tính từ dữ liệu thực trong cơ sở dữ liệu, không dùng số liệu minh họa cố định ở bản hoàn chỉnh.
 
-### 3.11. AI Assistant
-- Giao diện trò chuyện hỏi đáp.
-- Đề xuất kế hoạch ngày/tuần dựa trên công việc và lịch trình được cho phép.
-- Tóm tắt công việc quá hạn và các việc ưu tiên.
-- Gợi ý chia nhỏ mục tiêu.
-- Phân tích xu hướng thói quen.
-- Tóm tắt thu chi và cảnh báo xu hướng chi tiêu.
-- Cho phép người dùng xem hoặc xác nhận trước khi áp dụng thay đổi.
-- Hiển thị thông báo khi AI không đủ dữ liệu để kết luận.
-- Quản lý lịch sử trò chuyện và cho phép xóa lịch sử.
-- Không đưa dữ liệu nhạy cảm vào dịch vụ AI bên ngoài khi chưa có sự đồng ý và cơ chế bảo vệ phù hợp.
+
 
 ### 3.12. Quản trị hệ thống
 - Dashboard quản trị với số lượng tài khoản và tình trạng hoạt động tổng hợp.
@@ -312,14 +279,7 @@ Có thể điều chỉnh URL theo framework, nhưng phải giữ đủ các nh�
 5. Tổng chi tiêu, biểu đồ và ngân sách được tính lại.
 6. Nếu gần/vượt ngưỡng, hệ thống tạo thông báo theo cài đặt.
 
-### 6.4. Luồng sử dụng AI
-1. Người dùng mở AI Assistant.
-2. Hệ thống thông báo phạm vi dữ liệu AI sẽ sử dụng.
-3. Người dùng nhập câu hỏi hoặc yêu cầu gợi ý.
-4. Backend kiểm tra danh tính, quyền và dữ liệu được phép.
-5. AI trả lời dựa trên dữ liệu có thật hoặc thông tin người dùng cung cấp.
-6. Nếu đề xuất có thay đổi dữ liệu, hiển thị bản xem trước và yêu cầu xác nhận.
-7. Ghi nhận lỗi hoặc trạng thái phù hợp; không giả lập thành công.
+
 
 ### 6.5. Luồng quản trị
 1. Admin đăng nhập bằng tài khoản có quyền phù hợp.
@@ -349,7 +309,7 @@ Có thể điều chỉnh URL theo framework, nhưng phải giữ đủ các nh�
 - Công khai mục đích sử dụng dữ liệu.
 - Người dùng có thể xem, xuất và yêu cầu xóa dữ liệu theo chính sách.
 - Tách biệt dữ liệu theo tài khoản.
-- Có cơ chế xóa lịch sử trò chuyện AI.
+
 - Nếu dùng nhà cung cấp AI bên ngoài, cần thông báo rõ dữ liệu nào có thể được gửi đi.
 
 ### 7.3. Khả năng sử dụng

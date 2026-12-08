@@ -19,6 +19,12 @@ server/data/*.db-shm
 
 # Build outputs
 client/dist
+client/dist-admin
+client/android/.gradle/
+client/android/app/build/
+client/android/build/
+client/android/local.properties
+*.apk
 dist/
 build/
 
@@ -34,3 +40,5 @@ yarn-error.log*
 .idea/
 .DS_Store
 Thumbs.db
+~$*
+*.tmp

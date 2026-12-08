@@ -1,47 +1,79 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import {
-  HelpCircle,
   MessageSquare,
-  Shield,
-  FileText,
-  ChevronDown,
-  ChevronUp,
   Send,
   CheckCircle2,
-  Sparkles
+  ShieldCheck,
+  Bell,
+  Clock,
+  RefreshCw,
+  MailCheck
 } from 'lucide-react';
 
 export default function HelpPage() {
-  const [faqsOpen, setFaqsOpen] = useState({ 0: true });
-  const [feedbackName, setFeedbackName] = useState('');
-  const [feedbackEmail, setFeedbackEmail] = useState('');
+  const { user } = useAuth();
+  const [feedbackName, setFeedbackName] = useState(user?.name || '');
+  const [feedbackEmail, setFeedbackEmail] = useState(user?.email || '');
   const [feedbackSubject, setFeedbackSubject] = useState('');
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [feedbackSuccess, setFeedbackSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const faqs = [
-    {
-      q: 'Hệ thống LifeHub quản lý những khía cạnh nào của đời sống?',
-      a: 'LifeHub được thiết kế như một trung tâm điều phối toàn diện gồm 6 phân hệ cốt lõi: Quản lý công việc (Tasks theo List & Kanban), Lịch trình sự kiện (Calendar), Mục tiêu dài hạn (Goals với các bước SMART), Rèn luyện thói quen (Habits với tính chuỗi streak), Tài chính cá nhân (Finance với thu/chi và hạn mức ngân sách) và Ghi chú bảo mật (Notes).'
-    },
-    {
-      q: 'Trợ lý AI hoạt động như thế nào và có an toàn không?',
-      a: 'Trợ lý AI phân tích các số liệu thực tế được cấp quyền trong tài khoản của bạn (như số công việc quá hạn, xu hướng chi tiêu tháng, chuỗi thói quen). AI hoạt động theo nguyên tắc: không bịa đặt số liệu, không tự ý sửa đổi hay xóa dữ liệu của người dùng khi chưa có xác nhận rõ ràng.'
-    },
-    {
-      q: 'Làm thế nào để xuất dữ liệu hoặc sao lưu?',
-      a: 'Bạn có thể vào trang "Báo cáo & Thống kê" để tải các tệp CSV chuyên biệt (Công việc, Thói quen, Giao dịch tài chính) hoặc vào "Hồ sơ cá nhân" để tải toàn bộ bản sao lưu đầy đủ dưới dạng tệp JSON chuẩn hóa.'
-    },
-    {
-      q: 'Dữ liệu của tôi có bị chia sẻ cho người khác không?',
-      a: 'Hoàn toàn không. Mỗi tài khoản được bảo vệ độc lập ở tầng cơ sở dữ liệu và xác thực backend. Ngay cả tài khoản Quản trị viên (Admin) cũng bị giới hạn quyền truy cập và không được tùy ý xem nội dung ghi chú cá nhân hay chi tiết giao dịch nhạy cảm của người dùng.'
-    }
-  ];
+  const [myFeedbacks, setMyFeedbacks] = useState([]);
+  const [loadingReplies, setLoadingReplies] = useState(true);
+  const [showRepliesPanel, setShowRepliesPanel] = useState(false);
 
-  const toggleFaq = (index) => {
-    setFaqsOpen(prev => ({ ...prev, [index]: !prev[index] }));
+  useEffect(() => {
+    if (user?.name && !feedbackName) setFeedbackName(user.name);
+    if (user?.email && !feedbackEmail) setFeedbackEmail(user.email);
+  }, [user]);
+
+  const fetchMyFeedbacks = useCallback(async () => {
+    try {
+      setLoadingReplies(true);
+      const res = await api.get('/feedback/my');
+      if (res.success) {
+        const list = res.data || [];
+        setMyFeedbacks(list);
+        if (list.some((item) => item.admin_reply)) {
+          setShowRepliesPanel(true);
+        }
+      }
+    } catch (err) {
+      console.error('Lỗi tải lịch sử phản hồi:', err);
+    } finally {
+      setLoadingReplies(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchMyFeedbacks();
+  }, [fetchMyFeedbacks]);
+
+  useEffect(() => {
+    const onOpenReplies = () => {
+      setShowRepliesPanel(true);
+      fetchMyFeedbacks();
+    };
+    window.addEventListener('lifehub:open-feedback-replies', onOpenReplies);
+    return () => window.removeEventListener('lifehub:open-feedback-replies', onOpenReplies);
+  }, [fetchMyFeedbacks]);
+
+  const repliedCount = myFeedbacks.filter((fb) => Boolean(fb.admin_reply)).length;
+
+  const formatDateTime = (val) => {
+    if (!val) return '';
+    const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return String(val).slice(0, 16);
+    return new Intl.DateTimeFormat('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    }).format(d);
   };
 
   const handleSubmitFeedback = async (e) => {
@@ -55,9 +87,10 @@ export default function HelpPage() {
         message: feedbackMessage
       });
       if (res.success) {
-        setFeedbackSuccess('Cảm ơn bạn! Phản hồi của bạn đã được ghi nhận.');
+        setFeedbackSuccess('Cảm ơn bạn! Phản hồi & đánh giá của bạn đã được gửi thành công đến Quản trị viên LifeHub.');
         setFeedbackSubject('');
         setFeedbackMessage('');
+        fetchMyFeedbacks();
       }
     } catch (err) {
       alert(err.message || 'Lỗi gửi phản hồi.');
@@ -67,85 +100,168 @@ export default function HelpPage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', maxWidth: '850px', margin: '0 auto' }}>
-      <div>
-        <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Trợ Giúp & Câu Hỏi Thường Gặp</h2>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-          Hướng dẫn khai thác tối đa sức mạnh của hệ thống quản lý đời sống LifeHub
-        </p>
-      </div>
-
-      {/* FAQs Accordion */}
-      <div className="card">
-        <h3 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <HelpCircle size={22} color="var(--primary)" />
-          <span>Câu Hỏi Thường Gặp (FAQ)</span>
-        </h3>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {faqs.map((faq, idx) => (
-            <div
-              key={idx}
-              style={{
-                border: '1px solid var(--border-color)',
-                borderRadius: 'var(--radius-md)',
-                overflow: 'hidden'
-              }}
-            >
-              <div
-                onClick={() => toggleFaq(idx)}
-                style={{
-                  padding: '16px 20px',
-                  backgroundColor: 'var(--bg-tertiary)',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  fontWeight: 700,
-                  fontSize: '0.95rem'
-                }}
-              >
-                <span>{faq.q}</span>
-                {faqsOpen[idx] ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-              </div>
-
-              {faqsOpen[idx] && (
-                <div style={{ padding: '16px 20px', fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6, backgroundColor: 'var(--bg-card)' }}>
-                  {faq.a}
-                </div>
-              )}
-            </div>
-          ))}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '800px', margin: '0 auto', width: '100%', paddingBottom: '48px' }}>
+      {/* Header Title + Notification Button for Admin Replies */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
+        <div>
+          <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Đánh Giá &amp; Phản Hồi</h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
+            Đóng góp ý kiến, đề xuất tính năng mới hoặc báo cáo sự cố trực tiếp đến Quản trị viên
+          </p>
         </div>
+
+        <button
+          type="button"
+          className={showRepliesPanel ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'}
+          onClick={() => {
+            const next = !showRepliesPanel;
+            setShowRepliesPanel(next);
+            if (next) fetchMyFeedbacks();
+          }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', position: 'relative' }}
+        >
+          <Bell size={16} />
+          <span>Thông báo từ Admin</span>
+          {repliedCount > 0 && (
+            <span style={{
+              backgroundColor: showRepliesPanel ? '#ffffff' : 'var(--danger)',
+              color: showRepliesPanel ? 'var(--primary)' : '#ffffff',
+              borderRadius: '999px',
+              padding: '1px 7px',
+              fontSize: '0.75rem',
+              fontWeight: 800
+            }}>
+              {repliedCount}
+            </span>
+          )}
+        </button>
       </div>
+
+      {/* Admin Replies & Feedback History Panel */}
+      {showRepliesPanel && (
+        <div className="card" style={{ padding: '20px', border: '1px solid rgba(16, 185, 129, 0.35)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', gap: '10px' }}>
+            <h3 style={{ fontSize: '1.08rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+              <MailCheck size={20} color="var(--primary)" />
+              <span>Phản hồi từ Quản trị viên ({repliedCount}/{myFeedbacks.length})</span>
+            </h3>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={fetchMyFeedbacks}
+              disabled={loadingReplies}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <RefreshCw size={14} className={loadingReplies ? 'animate-spin' : ''} />
+              <span>Làm mới</span>
+            </button>
+          </div>
+
+          {loadingReplies ? (
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', margin: 0 }}>Đang tải phản hồi từ Quản trị viên...</p>
+          ) : myFeedbacks.length === 0 ? (
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', margin: 0 }}>
+              Bạn chưa gửi phản hồi nào. Sau khi bạn gửi và Quản trị viên trả lời, nội dung phản hồi sẽ hiển thị ngay tại đây.
+            </p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {myFeedbacks.map((fb) => (
+                <div
+                  key={fb.id}
+                  style={{
+                    padding: '14px 16px',
+                    borderRadius: 'var(--radius-md)',
+                    backgroundColor: 'var(--bg-tertiary)',
+                    border: fb.admin_reply ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid var(--border-color)'
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                    <strong style={{ fontSize: '0.95rem', color: 'var(--text-primary)' }}>{fb.subject}</strong>
+                    <span style={{
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
+                      padding: '2px 10px',
+                      borderRadius: '999px',
+                      backgroundColor: fb.admin_reply ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.18)',
+                      color: fb.admin_reply ? '#047857' : 'var(--text-secondary)'
+                    }}>
+                      {fb.admin_reply ? 'Admin đã phản hồi' : 'Đang chờ phản hồi'}
+                    </span>
+                  </div>
+
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 8px 0', whiteSpace: 'pre-wrap' }}>
+                    {fb.message}
+                  </p>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                    <Clock size={12} />
+                    <span>Đã gửi lúc {formatDateTime(fb.created_at)}</span>
+                  </div>
+
+                  {fb.admin_reply && (
+                    <div style={{
+                      marginTop: '10px',
+                      padding: '12px 14px',
+                      borderRadius: '10px',
+                      backgroundColor: '#ecfdf5',
+                      border: '1px solid #a7f3d0'
+                    }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.78rem', fontWeight: 700, color: '#047857', marginBottom: '4px' }}>
+                        <span>✓ Trả lời từ Quản trị viên ({fb.replied_by || 'Admin LifeHub'})</span>
+                        <span>{formatDateTime(fb.replied_at)}</span>
+                      </div>
+                      <div style={{ fontSize: '0.9rem', color: '#064e3b', whiteSpace: 'pre-wrap', lineHeight: 1.55 }}>
+                        {fb.admin_reply}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Feedback & Contact Form */}
-      <div className="card">
+      <div className="card" style={{ padding: '24px' }}>
         <h3 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <MessageSquare size={22} color="var(--success)" />
-          <span>Gửi Phản Hồi & Ý Kiến Đóng Góp</span>
+          <MessageSquare size={22} color="var(--primary)" />
+          <span>Gửi Đánh Giá &amp; Ý Kiến Đóng Góp</span>
         </h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: '20px' }}>
-          Bạn có đề xuất tính năng mới hoặc cần hỗ trợ kỹ thuật? Hãy chia sẻ với đội ngũ phát triển.
+          Mọi phản hồi của bạn đều là thông tin quý giá giúp đội ngũ quản trị nâng cấp trải nghiệm LifeHub tốt hơn.
         </p>
 
         {feedbackSuccess ? (
           <div style={{
-            backgroundColor: 'var(--success-light)',
-            color: 'var(--success)',
-            padding: '16px',
+            backgroundColor: 'rgba(78, 222, 163, 0.15)',
+            border: '1px solid rgba(78, 222, 163, 0.4)',
+            color: 'var(--primary)',
+            padding: '20px',
             borderRadius: 'var(--radius-md)',
             display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            fontSize: '0.92rem'
+            flexDirection: 'column',
+            gap: '12px'
           }}>
-            <CheckCircle2 size={20} />
-            <span>{feedbackSuccess}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.95rem', fontWeight: 700 }}>
+              <CheckCircle2 size={22} />
+              <span>Gửi phản hồi thành công!</span>
+            </div>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
+              {feedbackSuccess}
+            </p>
+            <button
+              className="btn btn-secondary btn-sm"
+              style={{ alignSelf: 'flex-start', marginTop: '8px' }}
+              onClick={() => setFeedbackSuccess('')}
+              type="button"
+            >
+              Gửi thêm phản hồi khác
+            </button>
           </div>
         ) : (
           <form onSubmit={handleSubmitFeedback}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div className="grid-2" style={{ gap: '14px' }}>
               <div className="form-group">
                 <label className="form-label">Tên của bạn</label>
                 <input
@@ -175,7 +291,7 @@ export default function HelpPage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder="Ví dụ: Đóng góp ý kiến về giao diện lịch..."
+                placeholder="Ví dụ: Đóng góp ý kiến về giao diện, tính năng mới..."
                 value={feedbackSubject}
                 onChange={(e) => setFeedbackSubject(e.target.value)}
                 required
@@ -183,11 +299,11 @@ export default function HelpPage() {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Nội dung phản hồi chi tiết *</label>
+              <label className="form-label">Nội dung phản hồi &amp; đánh giá *</label>
               <textarea
                 className="form-textarea"
-                rows={4}
-                placeholder="Mô tả ý kiến hoặc vấn đề bạn gặp phải..."
+                rows={5}
+                placeholder="Mô tả chi tiết ý kiến đóng góp, đánh giá hoặc vấn đề bạn gặp phải để ban quản trị hỗ trợ..."
                 value={feedbackMessage}
                 onChange={(e) => setFeedbackMessage(e.target.value)}
                 required
@@ -196,20 +312,20 @@ export default function HelpPage() {
 
             <button type="submit" className="btn btn-primary" disabled={loading} id="submit-feedback-btn">
               <Send size={16} />
-              <span>{loading ? 'Đang gửi...' : 'Gửi phản hồi'}</span>
+              <span>{loading ? 'Đang gửi...' : 'Gửi phản hồi cho Quản trị viên'}</span>
             </button>
           </form>
         )}
       </div>
 
-      {/* Privacy Policy and Terms Summary */}
-      <div className="card" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-        <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Shield size={16} color="var(--primary)" />
-          <span>Chính Sách Quyền Riêng Tư & Điều Khoản Sử Dụng</span>
+      {/* Cam kết phản hồi */}
+      <div className="card" style={{ backgroundColor: 'var(--bg-tertiary)', padding: '16px 20px' }}>
+        <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--primary)' }}>
+          <ShieldCheck size={18} />
+          <span>Cam kết bảo mật &amp; hỗ trợ</span>
         </h4>
-        <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          LifeHub tôn trọng tuyệt đối quyền bảo vệ bí mật đời sống cá nhân. Mọi thông tin ghi chép, kế hoạch tài chính và sự kiện đều được mã hóa và lưu trữ an toàn. Bạn có thể yêu cầu xóa hoàn toàn dữ liệu của mình bất cứ lúc nào trong mục Hồ Sơ Cá Nhân.
+        <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
+          Ý kiến phản hồi của bạn được gửi trực tiếp và bảo mật vào hộp thư quản trị viên LifeHub. Chúng tôi cam kết bảo vệ thông tin cá nhân và sẽ giải đáp qua email bạn cung cấp khi cần thiết.
         </p>
       </div>
     </div>

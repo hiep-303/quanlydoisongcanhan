@@ -11,7 +11,8 @@ import {
   ArrowRight,
   TrendingUp,
   FileText,
-  AlertTriangle
+  AlertTriangle,
+  MessageSquare
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
@@ -58,81 +59,87 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        <Link to="/admin/users" className="btn btn-primary" id="goto-admin-users-btn">
-          <Users size={16} />
-          <span>Quản lý danh sách tài khoản</span>
-        </Link>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <Link to="/admin/feedback" className="btn btn-secondary" id="goto-admin-feedback-btn">
+            <MessageSquare size={16} />
+            <span>Đánh giá & Phản hồi</span>
+          </Link>
+          <Link to="/admin/users" className="btn btn-primary" id="goto-admin-users-btn">
+            <Users size={16} />
+            <span>Quản lý danh sách tài khoản</span>
+          </Link>
+        </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid-4">
+      <div className="grid-4 grid-mobile-2">
         {/* Total Users */}
         <div className="stat-card">
-          <div>
-            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>TỔNG TÀI KHOẢN</div>
-            <div style={{ fontSize: '2rem', fontWeight: 800, marginTop: '4px' }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>TỔNG TÀI KHOẢN</div>
+            <div style={{ fontSize: '1.4rem', fontWeight: 800, marginTop: '2px' }}>
               {stats?.totalUsers || 0}
             </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--success)', marginTop: '4px' }}>
-              ● {stats?.activeUsers} đang hoạt động bình thường
+            <div style={{ fontSize: '0.75rem', color: 'var(--success)', marginTop: '2px' }}>
+              ● {stats?.activeUsers} hoạt động
             </div>
           </div>
-          <div className="stat-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}>
-            <Users size={24} />
+          <div className="stat-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)', width: '38px', height: '38px', flexShrink: 0 }}>
+            <Users size={20} />
           </div>
         </div>
 
         {/* Locked Accounts */}
         <div className="stat-card">
-          <div>
-            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>TÀI KHOẢN BỊ KHÓA</div>
-            <div style={{ fontSize: '2rem', fontWeight: 800, color: stats?.lockedUsers > 0 ? 'var(--danger)' : 'var(--text-primary)', marginTop: '4px' }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>TÀI KHOẢN KHÓA</div>
+            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: stats?.lockedUsers > 0 ? 'var(--danger)' : 'var(--text-primary)', marginTop: '2px' }}>
               {stats?.lockedUsers || 0}
             </div>
-            <div style={{ fontSize: '0.78rem', color: stats?.lockedUsers > 0 ? 'var(--danger)' : 'var(--text-muted)', marginTop: '4px' }}>
-              {stats?.lockedUsers > 0 ? '⚠️ Cần kiểm tra vi phạm' : '✓ Không có tài khoản bị khóa'}
+            <div style={{ fontSize: '0.75rem', color: stats?.lockedUsers > 0 ? 'var(--danger)' : 'var(--text-muted)', marginTop: '2px' }}>
+              {stats?.lockedUsers > 0 ? '⚠️ Cần xử lý' : '✓ An toàn'}
             </div>
           </div>
-          <div className="stat-icon" style={{ background: 'var(--danger-light)', color: 'var(--danger)' }}>
-            <Lock size={24} />
+          <div className="stat-icon" style={{ background: 'var(--danger-light)', color: 'var(--danger)', width: '38px', height: '38px', flexShrink: 0 }}>
+            <Lock size={20} />
           </div>
         </div>
 
         {/* Total Tasks Managed */}
         <div className="stat-card">
-          <div>
-            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>CÔNG VIỆC TRÊN HỆ THỐNG</div>
-            <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--purple)', marginTop: '4px' }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>CÔNG VIỆC</div>
+            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--purple)', marginTop: '2px' }}>
               {stats?.totalTasks || 0}
             </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-              Tổng lượt tạo trên toàn hệ thống
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              Toàn hệ thống
             </div>
           </div>
-          <div className="stat-icon" style={{ background: 'var(--purple-light)', color: 'var(--purple)' }}>
-            <CheckSquare size={24} />
+          <div className="stat-icon" style={{ background: 'var(--purple-light)', color: 'var(--purple)', width: '38px', height: '38px', flexShrink: 0 }}>
+            <CheckSquare size={20} />
           </div>
         </div>
 
         {/* Total Habits and Goals */}
         <div className="stat-card">
-          <div>
-            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>MỤC TIÊU & THÓI QUEN</div>
-            <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--warning)', marginTop: '4px' }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>MỤC TIÊU & THÓI QUEN</div>
+            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--warning)', marginTop: '2px' }}>
               {(stats?.totalHabits || 0) + (stats?.totalGoals || 0)}
             </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
               {stats?.totalHabits} thói quen, {stats?.totalGoals} mục tiêu
             </div>
           </div>
-          <div className="stat-icon" style={{ background: 'var(--warning-light)', color: 'var(--warning)' }}>
-            <Activity size={24} />
+          <div className="stat-icon" style={{ background: 'var(--warning-light)', color: 'var(--warning)', width: '38px', height: '38px', flexShrink: 0 }}>
+            <Activity size={20} />
           </div>
         </div>
       </div>
 
       {/* Row 2: Recent User Registrations & Security Audit Logs */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px' }}>
+      <div className="grid-2">
         {/* Recent Registered Users */}
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>

@@ -137,7 +137,7 @@ Hệ thống đã nạp sẵn dữ liệu thực tế và tài khoản thử ngh
 | **Người dùng mẫu (Demo User)** | `user@lifehub.vn` | `User@123` | Quản lý toàn bộ đời sống cá nhân (công việc, thói quen, ngân sách...) |
 | **Quản trị viên (Admin)** | `admin@lifehub.vn` | `Admin@123` | Quản trị hệ thống, khóa/mở khóa tài khoản, phân quyền, xem audit log |
 
-*(Trang đăng nhập cũng tích hợp 2 nút bấm nhanh **"Demo User"** và **"Admin"** để thuận tiện kiểm thử một chạm).*
+
 
 ---
 
@@ -231,3 +231,23 @@ Hệ thống đã nạp sẵn dữ liệu thực tế và tài khoản thử ngh
 - [x] Trợ lý AI Assistant trả lời dựa trên dữ liệu thật, có thể cắm Gemini API.
 - [x] Phân quyền Admin ở Backend (`requireAdmin`), khóa/mở khóa tài khoản kèm Audit Log.
 - [x] Toàn bộ quy trình kiểm thử tự động trên trình duyệt thật (E2E Test) đã vượt qua thành công 10/10 bước.
+
+---
+
+## 9. Ứng dụng Di Động (Mobile App Android)
+
+Dự án đã được tích hợp hoàn chỉnh nền tảng **Capacitor** để biên dịch thành ứng dụng native Android (`.apk`):
+* **Tài liệu hướng dẫn chi tiết:** Xem tại [CHUYEN_DOI_MOBILE_APP.md](file:///c:/quanlydoisongcanhan/CHUYEN_DOI_MOBILE_APP.md)
+* **Kịch bản kiểm tra môi trường:** `powershell -ExecutionPolicy Bypass -File .\scripts\check-and-setup-mobile.ps1`
+* **Màn hình kiểm thử di động:** Truy cập route `/mobile-test` trên ứng dụng để kiểm tra:
+  * Trạng thái thiết bị & nền tảng (Native / Web)
+  * Kiểm tra ping kết nối và đổi IP máy chủ API trực tiếp
+  * Rung phản hồi xúc giác (Haptics)
+  * Thông báo cục bộ nhắc nhở việc (Local Notifications)
+  * Mô phỏng tai thỏ màn hình khuyết (Safe Area)
+* **Lệnh biên dịch nhanh:**
+  ```bash
+  cd client
+  npm run mobile:build   # Build giao diện & đồng bộ sang Android
+  npm run mobile:open    # Mở dự án trong Android Studio
+  ```

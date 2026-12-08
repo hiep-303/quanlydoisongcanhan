@@ -115,14 +115,14 @@ export default function AdminUsersPage() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="card" style={{ padding: '16px 20px' }}>
-        <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ flex: 1, minWidth: '220px', position: 'relative' }}>
+      <div className="card" style={{ padding: '14px 16px' }}>
+        <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ flex: '1 1 200px', minWidth: 0, position: 'relative' }}>
             <input
               type="text"
               className="form-input"
-              style={{ paddingLeft: '38px' }}
-              placeholder="Tìm kiếm theo họ tên hoặc email..."
+              style={{ paddingLeft: '38px', width: '100%' }}
+              placeholder="Tìm theo họ tên hoặc email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               id="admin-search-user-input"
@@ -132,18 +132,18 @@ export default function AdminUsersPage() {
 
           <select
             className="form-select"
-            style={{ width: 'auto' }}
+            style={{ width: 'auto', flex: '1 1 120px' }}
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
           >
             <option value="all">Tất cả vai trò</option>
-            <option value="user">Người dùng thông thường (user)</option>
+            <option value="user">Người dùng (user)</option>
             <option value="admin">Quản trị viên (admin)</option>
           </select>
 
           <select
             className="form-select"
-            style={{ width: 'auto' }}
+            style={{ width: 'auto', flex: '1 1 120px' }}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -168,8 +168,8 @@ export default function AdminUsersPage() {
             <div>Không tìm thấy người dùng nào phù hợp.</div>
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
+          <div className="table-responsive">
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem', minWidth: '600px' }}>
               <thead>
                 <tr style={{ borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)', fontSize: '0.8rem', textTransform: 'uppercase' }}>
                   <th style={{ padding: '12px 16px' }}>Thành viên</th>

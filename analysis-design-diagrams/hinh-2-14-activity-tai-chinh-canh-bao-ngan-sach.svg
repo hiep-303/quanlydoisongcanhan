@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="830" viewBox="0 0 1200 830" style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;">
+  <defs>
+    <pattern id="grid-light" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#f1f5f9" stroke-width="1" />
+    </pattern>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="830" fill="#ffffff" />
+  <rect width="1200" height="830" fill="url(#grid-light)" />
+
+  <!-- Title -->
+  <text x="600" y="38" fill="#0f172a" font-size="20" font-weight="700" text-anchor="middle">Hình 2.14. Sơ đồ hoạt động: Ghi nhận Giao dịch Tài chính &amp; Cảnh báo Ngân sách</text>
+
+  <rect x="30" y="64" width="380" height="742" fill="#fafcff" stroke="#cbd5e1" stroke-width="1.3" />
+  <rect x="30" y="64" width="380" height="42" fill="#1e3a5f" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="220" y="90" fill="#ffffff" font-size="14.5" font-weight="700" text-anchor="middle">Người dùng (Client App)</text>
+  <rect x="410" y="64" width="380" height="742" fill="#fafcff" stroke="#cbd5e1" stroke-width="1.3" />
+  <rect x="410" y="64" width="380" height="42" fill="#1e3a5f" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="600" y="90" fill="#ffffff" font-size="14.5" font-weight="700" text-anchor="middle">Máy chủ API (Express)</text>
+  <rect x="790" y="64" width="380" height="742" fill="#fafcff" stroke="#cbd5e1" stroke-width="1.3" />
+  <rect x="790" y="64" width="380" height="42" fill="#1e3a5f" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="980" y="90" fill="#ffffff" font-size="14.5" font-weight="700" text-anchor="middle">CSDL PostgreSQL (lifehub_db)</text>
+  <polyline points="220,153 220,188" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="360,215 460,215" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="740,215 840,215" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="980,242 980,293" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="980,347 980,372 600,372 600,392" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="705,425 840,425" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <rect x="747" y="413" width="46" height="20" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9" />
+  <text x="770" y="427" fill="#1e293b" font-size="11.5" font-weight="600" text-anchor="middle">[Có]</text>
+  <polyline points="980,452 980,490 600,490 600,512" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="705,545 840,545" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <rect x="722.2" y="533" width="105.60000000000001" height="20" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9" />
+  <text x="775" y="547" fill="#1e293b" font-size="11.5" font-weight="600" text-anchor="middle">[Vượt ngưỡng]</text>
+  <polyline points="980,572 980,675 740,675" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="600,578 600,649" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <rect x="598.4" y="600" width="91.2" height="20" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9" />
+  <text x="644" y="614" fill="#1e293b" font-size="11.5" font-weight="600" text-anchor="middle">[Chưa vượt]</text>
+  <polyline points="495,425 440,425 440,675 460,675" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <rect x="408.8" y="533" width="62.4" height="20" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9" />
+  <text x="440" y="547" fill="#1e293b" font-size="11.5" font-weight="600" text-anchor="middle">[Không]</text>
+  <polyline points="460,675 360,675" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="220,703 220,750" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <circle cx="220" cy="140" r="13" fill="#0f172a" />
+  <rect x="80" y="188" width="280" height="54" rx="12" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" />
+  <text x="220" y="210.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Chọn &quot;+ Thu nhập&quot; / &quot;- Chi tiêu&quot;</text>
+  <text x="220" y="227.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Nhập số tiền, danh mục, ngày</text>
+  <rect x="460" y="188" width="280" height="54" rx="12" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" />
+  <text x="600" y="210.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Nhận POST /api/finance/transactions</text>
+  <text x="600" y="227.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Kiểm tra amount &gt; 0 &amp; danh mục</text>
+  <rect x="840" y="188" width="280" height="54" rx="12" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" />
+  <text x="980" y="210.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">INSERT INTO transactions</text>
+  <text x="980" y="227.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">(kiểu NUMERIC(15,2))</text>
+  <rect x="840" y="293" width="280" height="54" rx="12" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" />
+  <text x="980" y="315.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Cập nhật users.balance</text>
+  <text x="980" y="332.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">(+income / -expense)</text>
+  <polygon points="600,392 705,425 600,458 495,425" fill="#fefce8" stroke="#d97706" stroke-width="1.8" />
+  <text x="600" y="421.0" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">Là khoản chi &amp; có</text>
+  <text x="600" y="437.5" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">ngân sách tháng?</text>
+  <rect x="840" y="398" width="280" height="54" rx="12" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" />
+  <text x="980" y="420.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Tính SUM(amount) tháng hiện tại</text>
+  <text x="980" y="437.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">So sánh với alert_threshold (%)</text>
+  <polygon points="600,512 705,545 600,578 495,545" fill="#fefce8" stroke="#d97706" stroke-width="1.8" />
+  <text x="600" y="541.0" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">Tỷ lệ chi &gt;= ngưỡng</text>
+  <text x="600" y="557.5" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">cảnh báo (80%)?</text>
+  <rect x="840" y="518" width="280" height="54" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6" />
+  <text x="980" y="540.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">INSERT INTO notifications</text>
+  <text x="980" y="557.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">(Cảnh báo chạm/vượt hạn mức)</text>
+  <rect x="460" y="649" width="280" height="52" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+  <text x="600" y="670.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Trả HTTP 201 &amp; giao dịch mới</text>
+  <text x="600" y="687.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Cập nhật phân tích tài chính</text>
+  <rect x="80" y="647" width="280" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+  <text x="220" y="670.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Cập nhật Tài sản ròng (Thu − Chi)</text>
+  <text x="220" y="687.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">&amp; Biểu đồ thống kê danh mục</text>
+  <circle cx="220" cy="765" r="15" fill="none" stroke="#0f172a" stroke-width="2.2" />
+  <circle cx="220" cy="765" r="9" fill="#0f172a" />
+</svg>

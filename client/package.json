@@ -5,10 +5,24 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:admin": "vite --open /admin.html",
     "build": "vite build",
-    "preview": "vite preview"
+    "build:admin": "vite build --mode admin",
+    "preview": "vite preview",
+    "mobile:build": "vite build && npx cap sync android",
+    "mobile:open": "npx cap open android",
+    "mobile:run": "cd android && gradlew assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk && adb shell am start -n com.lifehub.app/com.lifehub.app.MainActivity",
+    "mobile:deploy": "npm run mobile:build && npm run mobile:run",
+    "mobile:emulator": "%LOCALAPPDATA%\\Android\\Sdk\\emulator\\emulator.exe -avd Medium_Phone_API_36.0"
   },
   "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/cli": "^8.5.3",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/status-bar": "^8.0.4",
     "lucide-react": "^1.16.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

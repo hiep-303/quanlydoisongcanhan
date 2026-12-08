@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1090" viewBox="0 0 1200 1090" style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <pattern id="dark-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#222222" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- Dark Grid Background -->
+  <rect width="1200" height="1090" fill="#141414" />
+  <rect width="1200" height="1090" fill="url(#dark-grid)" />
+
+  <!-- Title -->
+  <text x="36" y="48" fill="#f5f5f5" font-size="25" font-weight="700" letter-spacing="-0.2">
+    Use Case Tổng quát — Hệ thống Quản lý Đời sống Cá nhân (LifeHub)
+  </text>
+
+  <!-- Section Divider -->
+  <line x1="36" y1="748" x2="1164" y2="748" stroke="#2c2c2c" stroke-width="1" stroke-dasharray="6 6" />
+
+  <!-- Actor 1: Người dùng -->
+  <g stroke="#e5e5e5" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="120" cy="362" r="17" />
+    <line x1="120" y1="379" x2="120" y2="434" />
+    <line x1="88" y1="398" x2="152" y2="398" />
+    <line x1="120" y1="434" x2="95" y2="472" />
+    <line x1="120" y1="434" x2="145" y2="472" />
+    <line x1="152" y1="398" x2="235" y2="398" stroke="#d4d4d4" stroke-width="1.35" />
+  </g>
+  <text x="120" y="502" fill="#f5f5f5" font-size="17" font-weight="700" text-anchor="middle">Người dùng</text>
+
+  <!-- Lines for Người dùng -->
+  <g stroke="#d4d4d4" stroke-width="1.35">
+    <line x1="235" y1="398" x2="630" y2="105" />
+    <line x1="235" y1="398" x2="630" y2="165" />
+    <line x1="235" y1="398" x2="630" y2="225" />
+    <line x1="235" y1="398" x2="630" y2="285" />
+    <line x1="235" y1="398" x2="630" y2="345" />
+    <line x1="235" y1="398" x2="630" y2="405" />
+    <line x1="235" y1="398" x2="630" y2="465" />
+    <line x1="235" y1="398" x2="630" y2="525" />
+    <line x1="235" y1="398" x2="630" y2="585" />
+    <line x1="235" y1="398" x2="630" y2="645" />
+    <line x1="235" y1="398" x2="630" y2="705" />
+  </g>
+
+  <!-- Ovals for Người dùng -->
+  <g fill="#1c1c1c" stroke="#d8d8d8" stroke-width="1.4">
+    <ellipse cx="885" cy="105" rx="255" ry="24" />
+    <ellipse cx="885" cy="165" rx="255" ry="24" />
+    <ellipse cx="885" cy="225" rx="255" ry="24" />
+    <ellipse cx="885" cy="285" rx="255" ry="24" />
+    <ellipse cx="885" cy="345" rx="255" ry="24" />
+    <ellipse cx="885" cy="405" rx="255" ry="24" />
+    <ellipse cx="885" cy="465" rx="255" ry="24" />
+    <ellipse cx="885" cy="525" rx="255" ry="24" />
+    <ellipse cx="885" cy="585" rx="255" ry="24" />
+    <ellipse cx="885" cy="645" rx="255" ry="24" />
+    <ellipse cx="885" cy="705" rx="255" ry="24" />
+  </g>
+  <g fill="#f0f0f0" font-size="16" font-weight="500" text-anchor="middle">
+    <text x="885" y="110.5">Quản lý tài khoản &amp; hồ sơ</text>
+    <text x="885" y="170.5">Xem bảng điều khiển tổng quan</text>
+    <text x="885" y="230.5">Quản lý mục tiêu cá nhân</text>
+    <text x="885" y="290.5">Quản lý công việc</text>
+    <text x="885" y="350.5">Quản lý tài chính cá nhân</text>
+    <text x="885" y="410.5">Quản lý lịch trình</text>
+    <text x="885" y="470.5">Quản lý nhắc nhở &amp; thói quen</text>
+    <text x="885" y="530.5">Quản lý ghi chú</text>
+    <text x="885" y="590.5">Xem báo cáo &amp; thống kê</text>
+    <text x="885" y="650.5">Cài đặt hệ thống cá nhân</text>
+    <text x="885" y="710.5">Gửi đánh giá &amp; phản hồi</text>
+  </g>
+
+  <!-- Actor 2: Quản trị viên -->
+  <g stroke="#e5e5e5" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="120" cy="867" r="17" />
+    <line x1="120" y1="884" x2="120" y2="939" />
+    <line x1="88" y1="903" x2="152" y2="903" />
+    <line x1="120" y1="939" x2="95" y2="977" />
+    <line x1="120" y1="939" x2="145" y2="977" />
+    <line x1="152" y1="903" x2="235" y2="903" stroke="#d4d4d4" stroke-width="1.35" />
+  </g>
+  <text x="120" y="1007" fill="#f5f5f5" font-size="17" font-weight="700" text-anchor="middle">Quản trị viên</text>
+
+  <!-- Lines for Quản trị viên -->
+  <g stroke="#d4d4d4" stroke-width="1.35">
+    <line x1="235" y1="903" x2="630" y2="790" />
+    <line x1="235" y1="903" x2="630" y2="850" />
+    <line x1="235" y1="903" x2="630" y2="910" />
+    <line x1="235" y1="903" x2="630" y2="970" />
+    <line x1="235" y1="903" x2="630" y2="1030" />
+  </g>
+
+  <!-- Ovals for Quản trị viên -->
+  <g fill="#1c1c1c" stroke="#d8d8d8" stroke-width="1.4">
+    <ellipse cx="885" cy="790" rx="255" ry="24" />
+    <ellipse cx="885" cy="850" rx="255" ry="24" />
+    <ellipse cx="885" cy="910" rx="255" ry="24" />
+    <ellipse cx="885" cy="970" rx="255" ry="24" />
+    <ellipse cx="885" cy="1030" rx="255" ry="24" />
+  </g>
+  <g fill="#f0f0f0" font-size="16" font-weight="500" text-anchor="middle">
+    <text x="885" y="795.5">Đăng nhập quản trị</text>
+    <text x="885" y="855.5">Xem thống kê tổng quan hệ thống</text>
+    <text x="885" y="915.5">Quản lý tài khoản người dùng</text>
+    <text x="885" y="975.5">Xem &amp; xử lý phản hồi người dùng</text>
+    <text x="885" y="1035.5">Xem nhật ký kiểm tra (Audit Logs)</text>
+  </g>
+</svg>

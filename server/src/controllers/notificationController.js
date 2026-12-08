@@ -1,6 +1,6 @@
 const { queryAll, queryOne, execute } = require('../config/db');
 
-function getNotifications(req, res) {
+async function getNotifications(req, res) {
   try {
     const userId = req.user.id;
     const { is_read, limit = 50 } = req.query;
@@ -10,14 +10,14 @@ function getNotifications(req, res) {
 
     if (is_read !== undefined && is_read !== 'all') {
       sql += ' AND is_read = ?';
-      params.push(is_read === 'true' || is_read === '1' ? 1 : 0);
+      params.push(is_read === 'true' || is_read === '1');
     }
 
     sql += ' ORDER BY created_at DESC LIMIT ?';
-    params.push(parseInt(limit));
+    params.push(parseInt(limit, 10));
 
-    const notifications = queryAll(sql, params);
-    const unreadCount = queryOne('SELECT COUNT(*) as count FROM notifications WHERE user_id = ? AND is_read = 0', [userId]).count;
+    const notifications = await queryAll(sql, params);
+    const unreadCount = (await queryOne('SELECT COUNT(*) as count FROM notifications WHERE user_id = ? AND is_read = FALSE', [userId])).count;
 
     return res.json({
       success: true,
@@ -30,12 +30,12 @@ function getNotifications(req, res) {
   }
 }
 
-function markAsRead(req, res) {
+async function markAsRead(req, res) {
   try {
     const { id } = req.params;
     const userId = req.user.id;
 
-    execute('UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?', [id, userId]);
+    await execute('UPDATE notifications SET is_read = TRUE WHERE id = ? AND user_id = ?', [id, userId]);
     return res.json({ success: true, message: 'Đã đánh dấu đã đọc.' });
   } catch (err) {
     console.error('Lỗi markAsRead:', err);
@@ -43,10 +43,10 @@ function markAsRead(req, res) {
   }
 }
 
-function markAllAsRead(req, res) {
+async function markAllAsRead(req, res) {
   try {
     const userId = req.user.id;
-    execute('UPDATE notifications SET is_read = 1 WHERE user_id = ?', [userId]);
+    await execute('UPDATE notifications SET is_read = TRUE WHERE user_id = ?', [userId]);
     return res.json({ success: true, message: 'Đã đánh dấu tất cả thông báo là đã đọc.' });
   } catch (err) {
     console.error('Lỗi markAllAsRead:', err);
@@ -54,11 +54,11 @@ function markAllAsRead(req, res) {
   }
 }
 
-function deleteNotification(req, res) {
+async function deleteNotification(req, res) {
   try {
     const { id } = req.params;
     const userId = req.user.id;
-    execute('DELETE FROM notifications WHERE id = ? AND user_id = ?', [id, userId]);
+    await execute('DELETE FROM notifications WHERE id = ? AND user_id = ?', [id, userId]);
     return res.json({ success: true, message: 'Đã xóa thông báo.' });
   } catch (err) {
     console.error('Lỗi deleteNotification:', err);
@@ -66,10 +66,10 @@ function deleteNotification(req, res) {
   }
 }
 
-function clearReadNotifications(req, res) {
+async function clearReadNotifications(req, res) {
   try {
     const userId = req.user.id;
-    execute('DELETE FROM notifications WHERE user_id = ? AND is_read = 1', [userId]);
+    await execute('DELETE FROM notifications WHERE user_id = ? AND is_read = TRUE', [userId]);
     return res.json({ success: true, message: 'Đã dọn dẹp các thông báo đã đọc.' });
   } catch (err) {
     console.error('Lỗi clearReadNotifications:', err);

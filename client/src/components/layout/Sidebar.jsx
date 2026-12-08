@@ -11,12 +11,12 @@ import {
   FileText,
   Bell,
   BarChart3,
-  Bot,
+  Compass,
   User,
   Settings,
   HelpCircle,
-  ShieldAlert,
-  Users,
+  Smartphone,
+  MessageSquare,
   LogOut,
   X
 } from 'lucide-react';
@@ -26,26 +26,19 @@ export default function Sidebar({ isOpen, onClose }) {
 
   const mainNav = [
     { to: '/dashboard', label: 'Tổng quan', icon: LayoutDashboard },
+    { to: '/goals', label: 'Mục tiêu cá nhân', icon: Target },
     { to: '/tasks', label: 'Công việc', icon: CheckSquare },
-    { to: '/calendar', label: 'Lịch trình', icon: Calendar },
-    { to: '/goals', label: 'Mục tiêu', icon: Target },
-    { to: '/habits', label: 'Thói quen', icon: Flame },
     { to: '/finance', label: 'Tài chính', icon: Wallet },
+    { to: '/reminders', label: 'Nhắc nhở', icon: Bell },
+    { to: '/calendar', label: 'Lịch trình', icon: Calendar },
     { to: '/notes', label: 'Ghi chú', icon: FileText },
-    { to: '/notifications', label: 'Thông báo', icon: Bell },
-    { to: '/reports', label: 'Báo cáo & Thống kê', icon: BarChart3 },
-    { to: '/assistant', label: 'Trợ lý AI', icon: Bot }
+    { to: '/reports', label: 'Báo cáo & Thống kê', icon: BarChart3 }
   ];
 
   const secondaryNav = [
     { to: '/profile', label: 'Hồ sơ cá nhân', icon: User },
     { to: '/settings', label: 'Cài đặt', icon: Settings },
-    { to: '/help', label: 'Trợ giúp & FAQ', icon: HelpCircle }
-  ];
-
-  const adminNav = [
-    { to: '/admin', label: 'Dashboard Admin', icon: ShieldAlert },
-    { to: '/admin/users', label: 'Quản lý tài khoản', icon: Users }
+    { to: '/help', label: 'Đánh giá & Phản hồi', icon: MessageSquare }
   ];
 
   return (
@@ -61,10 +54,10 @@ export default function Sidebar({ isOpen, onClose }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#fff',
-            boxShadow: '0 4px 10px rgba(79, 70, 229, 0.3)'
+            color: '#003824',
+            boxShadow: '0 4px 10px rgba(78, 222, 163, 0.3)'
           }}>
-            <Bot size={20} />
+            <Compass size={20} />
           </div>
           <div>
             <span style={{ fontSize: '1.2rem', fontWeight: 800, letterSpacing: '-0.02em', background: 'var(--primary-gradient)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
@@ -99,27 +92,6 @@ export default function Sidebar({ isOpen, onClose }) {
             </NavLink>
           );
         })}
-
-        {user?.role === 'admin' && (
-          <>
-            <div className="nav-section-title" style={{ marginTop: '14px', color: '#8b5cf6' }}>QUẢN TRỊ VIÊN</div>
-            {adminNav.map(item => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  onClick={onClose}
-                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-                  style={{ color: '#8b5cf6' }}
-                >
-                  <Icon size={18} />
-                  <span>{item.label}</span>
-                </NavLink>
-              );
-            })}
-          </>
-        )}
 
         <div className="nav-section-title" style={{ marginTop: '14px' }}>CÁ NHÂN & HỆ THỐNG</div>
         {secondaryNav.map(item => {

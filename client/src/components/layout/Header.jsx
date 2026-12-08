@@ -19,6 +19,64 @@ export default function Header({ onMenuClick }) {
   const location = useLocation();
 
   const [unreadCount, setUnreadCount] = useState(0);
+  const [showNotifMenu, setShowNotifMenu] = useState(false);
+  const [notifItems, setNotifItems] = useState([]);
+  const [loadingNotifs, setLoadingNotifs] = useState(false);
+
+  const fetchNotifList = async () => {
+    try {
+      setLoadingNotifs(true);
+      const res = await api.get('/notifications?limit=15');
+      if (res.success) {
+        setNotifItems(res.data || []);
+        setUnreadCount(res.unreadCount ?? (res.data || []).filter((n) => !n.is_read).length);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingNotifs(false);
+    }
+  };
+
+  const handleToggleNotifs = () => {
+    const next = !showNotifMenu;
+    setShowNotifMenu(next);
+    if (next) {
+      fetchNotifList();
+      if (location.pathname === '/help') {
+        window.dispatchEvent(new CustomEvent('lifehub:open-feedback-replies'));
+      }
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await api.patch('/notifications/read-all', {});
+      setNotifItems((prev) => prev.map((n) => ({ ...n, is_read: true })));
+      setUnreadCount(0);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleClickNotif = async (notif) => {
+    try {
+      if (!notif.is_read) {
+        await api.patch(`/notifications/${notif.id}/read`, {});
+        setNotifItems((prev) => prev.map((n) => (n.id === notif.id ? { ...n, is_read: true } : n)));
+        setUnreadCount((c) => Math.max(0, c - 1));
+      }
+    } catch {
+      // ignore
+    }
+    setShowNotifMenu(false);
+    if (notif.link) {
+      navigate(notif.link);
+      if (notif.link === '/help') {
+        setTimeout(() => window.dispatchEvent(new CustomEvent('lifehub:open-feedback-replies')), 120);
+      }
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -41,96 +99,85 @@ export default function Header({ onMenuClick }) {
   }, [location.pathname]);
 
   const titles = {
-    '/dashboard': 'Dashboard Tổng Quan',
-    '/tasks': 'Quản Lý Công Việc',
-    '/calendar': 'Lịch Trình & Sự Kiện',
-    '/goals': 'Mục Tiêu & Lộ Trình',
-    '/habits': 'Rèn Luyện Thói Quen',
-    '/finance': 'Quản Lý Tài Chính & Ngân Sách',
-    '/notes': 'Ghi Chú Cá Nhân',
-    '/notifications': 'Trung Tâm Thông Báo',
-    '/reports': 'Báo Cáo & Thống Kê',
-    '/assistant': 'Trợ Lý AI Thông Minh',
-    '/profile': 'Hồ Sơ Cá Nhân',
-    '/settings': 'Cài Đặt Hệ Thống',
-    '/help': 'Trợ Giúp & FAQ',
-    '/admin': 'Khu Vực Quản Trị Hệ Thống',
-    '/admin/users': 'Quản Trị Người Dùng'
+    '/dashboard': 'Tổng quan',
+    '/goals': 'Mục tiêu',
+    '/tasks': 'Công việc',
+    '/finance': 'Tài chính',
+    '/reminders': 'Nhắc nhở',
+    '/calendar': 'Lịch trình',
+    '/notes': 'Ghi chú',
+    '/reports': 'Báo cáo',
+    '/profile': 'Hồ sơ',
+    '/settings': 'Cài đặt',
+    '/mobile-test': 'Kiểm thử',
+    '/help': 'Đánh giá & Phản hồi',
+    '/admin': 'Quản trị',
+    '/admin/users': 'Người dùng',
+    '/admin/feedback': 'Phản hồi người dùng'
   };
 
   const currentTitle = titles[location.pathname] || 'LifeHub';
 
   const todayFormatted = new Intl.DateTimeFormat('vi-VN', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
+    weekday: 'short',
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric'
   }).format(new Date());
 
   return (
     <header className="header-bar">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
         <button
           className="btn btn-icon btn-secondary mobile-menu-trigger"
           onClick={onMenuClick}
-          style={{ display: 'none' }}
           title="Mở menu"
+          style={{ width: '38px', height: '38px', minWidth: '38px', minHeight: '38px', padding: 0 }}
         >
-          <Menu size={20} />
+          <Menu size={22} strokeWidth={2.2} />
         </button>
 
-        <div>
-          <h1 style={{ fontSize: '1.25rem', fontWeight: 800 }}>{currentTitle}</h1>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            <CalendarIcon size={13} />
+        <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <h1 style={{
+            fontSize: '1.15rem',
+            fontWeight: 800,
+            lineHeight: 1.3,
+            margin: 0,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis'
+          }}>
+            {currentTitle}
+          </h1>
+          <div className="header-date" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            <CalendarIcon size={14} />
             <span style={{ textTransform: 'capitalize' }}>{todayFormatted}</span>
           </div>
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        {/* AI Quick Button */}
-        <button
-          className="btn btn-sm btn-secondary"
-          onClick={() => navigate('/assistant')}
-          style={{ border: '1px solid rgba(99, 102, 241, 0.4)', color: 'var(--primary)' }}
-          id="header-ai-btn"
-        >
-          <Sparkles size={16} />
-          <span>Hỏi AI</span>
-        </button>
-
-        {/* Theme Toggle Button */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, position: 'relative' }}>
+        {/* Reminders / Notifications Icon with Badge & Popover */}
         <button
           className="btn btn-icon btn-secondary"
-          onClick={toggleTheme}
-          title={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-          id="theme-toggle-btn"
-        >
-          {theme === 'dark' ? <Sun size={18} color="#f59e0b" /> : <Moon size={18} />}
-        </button>
-
-        {/* Notifications Icon with Badge */}
-        <button
-          className="btn btn-icon btn-secondary"
-          onClick={() => navigate('/notifications')}
-          style={{ position: 'relative' }}
-          title="Thông báo"
+          onClick={handleToggleNotifs}
+          style={{ width: '38px', height: '38px', minWidth: '38px', minHeight: '38px', padding: 0, position: 'relative' }}
+          title="Thông báo & Phản hồi từ Admin"
           id="notifications-btn"
         >
-          <Bell size={18} />
+          <Bell size={20} strokeWidth={2.2} />
           {unreadCount > 0 && (
             <span style={{
               position: 'absolute',
-              top: '4px',
-              right: '4px',
-              width: '18px',
-              height: '18px',
+              top: '3px',
+              right: '3px',
+              width: '16px',
+              height: '16px',
               borderRadius: '50%',
               backgroundColor: 'var(--danger)',
               color: '#fff',
-              fontSize: '0.65rem',
-              fontWeight: 700,
+              fontSize: '0.62rem',
+              fontWeight: 800,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -141,10 +188,80 @@ export default function Header({ onMenuClick }) {
           )}
         </button>
 
+        {showNotifMenu && (
+          <div style={{
+            position: 'absolute',
+            top: '46px',
+            right: 0,
+            width: '320px',
+            maxWidth: 'calc(100vw - 24px)',
+            maxHeight: '420px',
+            overflowY: 'auto',
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
+            borderRadius: '14px',
+            boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16)',
+            zIndex: 1200,
+            padding: '12px'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '8px', marginBottom: '8px', borderBottom: '1px solid var(--border-color)' }}>
+              <strong style={{ fontSize: '0.9rem' }}>Thông báo ({unreadCount} mới)</strong>
+              {unreadCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={handleMarkAllRead}
+                  style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
+                >
+                  Đánh dấu đã đọc
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowNotifMenu(false)}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' }}
+                >
+                  Đóng
+                </button>
+              )}
+            </div>
+            {loadingNotifs ? (
+              <div style={{ padding: '16px', textAlign: 'center', fontSize: '0.84rem', color: 'var(--text-muted)' }}>Đang tải thông báo...</div>
+            ) : notifItems.length === 0 ? (
+              <div style={{ padding: '16px', textAlign: 'center', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>Chưa có thông báo nào.</div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {notifItems.map((n) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => handleClickNotif(n)}
+                    style={{
+                      textAlign: 'left',
+                      padding: '10px 12px',
+                      borderRadius: '10px',
+                      border: n.is_read ? '1px solid var(--border-color)' : '1px solid rgba(16, 185, 129, 0.45)',
+                      backgroundColor: n.is_read ? 'var(--bg-tertiary)' : '#ecfdf5',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '3px' }}>
+                      {!n.is_read && <span style={{ color: 'var(--primary)', marginRight: '5px' }}>●</span>}
+                      {n.title}
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45, whiteSpace: 'pre-wrap' }}>
+                      {n.message}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Profile Avatar click */}
         <div
           onClick={() => navigate('/profile')}
-          style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+          style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '38px', height: '38px', flexShrink: 0 }}
           title="Xem hồ sơ cá nhân"
           id="header-profile-link"
         >

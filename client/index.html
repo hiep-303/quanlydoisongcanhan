@@ -1,14 +1,121 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="light" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='m9 12 2 2 4-4'/></svg>" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='m9 12 2 2 4-4'/></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f7f6" />
     <title>LifeHub - Nền Tảng Quản Lý Đời Sống Cá Nhân Toàn Diện</title>
     <meta name="description" content="Quản lý tập trung công việc, lịch trình, mục tiêu, thói quen và tài chính cá nhân với sự trợ giúp thông minh từ AI." />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@400;500;600;700;800&family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        corePlugins: {
+          preflight: false
+        },
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-fixed-variant": "#075985",
+              "on-secondary-container": "#0f5132",
+              "tertiary-fixed": "#bae6fd",
+              "inverse-surface": "#1e293b",
+              "on-surface": "#0f172a",
+              "primary-fixed": "#10b981",
+              "tertiary": "#0284c7",
+              "on-error": "#ffffff",
+              "on-primary": "#ffffff",
+              "surface-container-lowest": "#ffffff",
+              "on-primary-container": "#065f46",
+              "surface-container-low": "#f8faf9",
+              "on-error-container": "#991b1b",
+              "inverse-on-surface": "#f8fafc",
+              "surface-bright": "#ffffff",
+              "on-tertiary": "#ffffff",
+              "surface": "#f4f7f6",
+              "on-tertiary-container": "#075985",
+              "on-surface-variant": "#475569",
+              "background": "#f4f7f6",
+              "on-tertiary-fixed": "#0c4a6e",
+              "on-secondary-fixed": "#042f2e",
+              "surface-dim": "#e8efec",
+              "on-primary-fixed-variant": "#065f46",
+              "inverse-primary": "#34d399",
+              "secondary": "#0d9488",
+              "on-secondary-fixed-variant": "#115e59",
+              "secondary-container": "#d1fae5",
+              "on-secondary": "#ffffff",
+              "on-primary-fixed": "#022c22",
+              "primary": "#059669",
+              "secondary-fixed-dim": "#5eead4",
+              "error-container": "#fee2e2",
+              "outline": "#64748b",
+              "outline-variant": "#cbd5e1",
+              "surface-container-high": "#eef3f1",
+              "surface-tint": "#059669",
+              "on-background": "#0f172a",
+              "surface-container": "#ffffff",
+              "primary-container": "#d1fae5",
+              "surface-variant": "#e2ebe7",
+              "tertiary-container": "#e0f2fe",
+              "tertiary-fixed-dim": "#7dd3fc",
+              "primary-fixed-dim": "#34d399",
+              "secondary-fixed": "#ccfbf1",
+              "surface-container-highest": "#e2ebe7",
+              "error": "#dc2626"
+            },
+            borderRadius: {
+              "DEFAULT": "0.25rem",
+              "lg": "0.5rem",
+              "xl": "0.75rem",
+              "full": "9999px"
+            },
+            spacing: {
+              "space-sm": "0.5rem",
+              "space-md": "1rem",
+              "space-lg": "1.5rem",
+              "gutter": "1.5rem",
+              "margin-mobile": "1rem",
+              "space-xs": "0.25rem",
+              "space-xl": "2.5rem",
+              "margin": "2rem",
+              "gutter-mobile": "0.75rem"
+            },
+            fontFamily: {
+              "body-lg": ["Be Vietnam Pro", "Inter", "sans-serif"],
+              "display-lg-mobile": ["Be Vietnam Pro", "Inter", "sans-serif"],
+              "headline-lg-mobile": ["Be Vietnam Pro", "Inter", "sans-serif"],
+              "body-sm": ["Be Vietnam Pro", "Inter", "sans-serif"],
+              "headline-lg": ["Be Vietnam Pro", "Inter", "sans-serif"],
+              "label-numeric": ["Be Vietnam Pro", "JetBrains Mono", "sans-serif"],
+              "display-lg": ["Be Vietnam Pro", "Inter", "sans-serif"],
+              "headline-md": ["Be Vietnam Pro", "Inter", "sans-serif"],
+              "body-md": ["Be Vietnam Pro", "Inter", "sans-serif"],
+              "label-sm": ["Be Vietnam Pro", "Inter", "sans-serif"],
+              "headline-sm": ["Be Vietnam Pro", "Inter", "sans-serif"]
+            },
+            fontSize: {
+              "body-lg": ["17.5px", { lineHeight: "26px", fontWeight: "400" }],
+              "display-lg-mobile": ["35px", { lineHeight: "43px", letterSpacing: "-0.025em", fontWeight: "700" }],
+              "headline-lg-mobile": ["26px", { lineHeight: "34px", letterSpacing: "-0.015em", fontWeight: "600" }],
+              "body-sm": ["13.5px", { lineHeight: "19px", fontWeight: "400" }],
+              "headline-lg": ["34px", { lineHeight: "42px", letterSpacing: "-0.02em", fontWeight: "600" }],
+              "label-numeric": ["15.5px", { lineHeight: "22px", letterSpacing: "-0.01em", fontWeight: "500" }],
+              "display-lg": ["52px", { lineHeight: "60px", letterSpacing: "-0.03em", fontWeight: "700" }],
+              "headline-md": ["22px", { lineHeight: "30px", letterSpacing: "-0.01em", fontWeight: "600" }],
+              "body-md": ["15.5px", { lineHeight: "22px", fontWeight: "400" }],
+              "label-sm": ["12.5px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }],
+              "headline-sm": ["17.5px", { lineHeight: "25px", fontWeight: "600" }]
+            }
+          }
+        }
+      };
+    </script>
   </head>
   <body>
     <div id="root"></div>

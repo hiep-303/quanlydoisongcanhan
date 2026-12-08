@@ -1,4 +1,4 @@
-const { queryAll, execute } = require('../config/db');
+const { queryAll, execute, parseJson } = require('../config/db');
 const { processUserPrompt } = require('../services/aiService');
 
 async function chat(req, res) {
@@ -14,7 +14,7 @@ async function chat(req, res) {
 
     // Save user message
     const userMsgId = 'ai_usr_' + Date.now();
-    execute(`
+    await execute(`
       INSERT INTO ai_chats (id, user_id, role, content, created_at)
       VALUES (?, ?, 'user', ?, ?)
     `, [userMsgId, userId, prompt.trim(), now]);
@@ -24,9 +24,9 @@ async function chat(req, res) {
 
     // Save assistant message
     const asstMsgId = 'ai_ast_' + Date.now();
-    execute(`
+    await execute(`
       INSERT INTO ai_chats (id, user_id, role, content, suggested_actions, created_at)
-      VALUES (?, ?, 'assistant', ?, ?, ?)
+      VALUES (?, ?, 'assistant', ?, ?::jsonb, ?)
     `, [asstMsgId, userId, result.reply, JSON.stringify(result.suggestedActions), new Date().toISOString()]);
 
     return res.json({
@@ -44,17 +44,18 @@ async function chat(req, res) {
   }
 }
 
-function getChatHistory(req, res) {
+async function getChatHistory(req, res) {
   try {
     const userId = req.user.id;
-    const history = queryAll(`
+    const rows = await queryAll(`
       SELECT id, role, content, suggested_actions, created_at 
       FROM ai_chats 
       WHERE user_id = ? 
       ORDER BY created_at ASC
-    `, [userId]).map(m => ({
+    `, [userId]);
+    const history = rows.map(m => ({
       ...m,
-      suggestedActions: JSON.parse(m.suggested_actions || '[]')
+      suggestedActions: parseJson(m.suggested_actions, [])
     }));
 
     return res.json({ success: true, data: history });
@@ -64,10 +65,10 @@ function getChatHistory(req, res) {
   }
 }
 
-function clearChatHistory(req, res) {
+async function clearChatHistory(req, res) {
   try {
     const userId = req.user.id;
-    execute('DELETE FROM ai_chats WHERE user_id = ?', [userId]);
+    await execute('DELETE FROM ai_chats WHERE user_id = ?', [userId]);
     return res.json({ success: true, message: 'Đã xóa toàn bộ lịch sử trò chuyện với AI.' });
   } catch (err) {
     console.error('Lỗi clearChatHistory:', err);

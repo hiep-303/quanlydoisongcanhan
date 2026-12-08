@@ -103,18 +103,26 @@ export default function AssistantPage() {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 120px)', maxWidth: '1000px', margin: '0 auto', gap: '16px' }}>
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      height: 'calc(100dvh - 150px)',
+      minHeight: '480px',
+      maxWidth: '1000px',
+      margin: '0 auto',
+      gap: '12px'
+    }}>
       {/* Header Info */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Trợ Lý AI Quản Lý Đời Sống</h2>
-            <span className="badge badge-primary" style={{ fontSize: '0.75rem' }}>
-              <Sparkles size={12} /> {aiMode}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>Trợ Lý AI LifeHub</h2>
+            <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>
+              <Sparkles size={11} /> {aiMode}
             </span>
           </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-            Phân tích dữ liệu thực tế: công việc, thói quen, ngân sách và lịch trình cá nhân của bạn
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', marginTop: '2px' }}>
+            Phân tích công việc, thói quen, ngân sách và lịch trình cá nhân
           </p>
         </div>
 
@@ -159,9 +167,9 @@ export default function AssistantPage() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#fff',
+              color: '#003824',
               margin: '0 auto 16px',
-              boxShadow: '0 8px 20px rgba(79, 70, 229, 0.3)'
+              boxShadow: '0 8px 20px rgba(78, 222, 163, 0.3)'
             }}>
               <Bot size={32} />
             </div>
@@ -192,16 +200,16 @@ export default function AssistantPage() {
                 key={m.id}
                 style={{
                   display: 'flex',
-                  gap: '12px',
+                  gap: '10px',
                   alignSelf: isAsst ? 'flex-start' : 'flex-end',
-                  maxWidth: '85%'
+                  maxWidth: '94%'
                 }}
               >
                 {isAsst && (
                   <div style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '8px',
                     background: 'var(--primary-gradient)',
                     display: 'flex',
                     alignItems: 'center',
@@ -209,18 +217,19 @@ export default function AssistantPage() {
                     color: '#fff',
                     flexShrink: 0
                   }}>
-                    <Bot size={20} />
+                    <Bot size={18} />
                   </div>
                 )}
 
                 <div style={{
-                  padding: '14px 18px',
+                  padding: '12px 14px',
                   borderRadius: 'var(--radius-lg)',
                   backgroundColor: isAsst ? 'var(--bg-tertiary)' : 'var(--primary)',
                   color: isAsst ? 'var(--text-primary)' : '#ffffff',
-                  fontSize: '0.92rem',
-                  lineHeight: 1.6,
+                  fontSize: '0.88rem',
+                  lineHeight: 1.55,
                   whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
                   boxShadow: 'var(--shadow-sm)'
                 }}>
                   {m.content}

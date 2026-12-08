@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;">
+  <defs>
+    <pattern id="grid-light" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#f1f5f9" stroke-width="1" />
+    </pattern>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="790" fill="#ffffff" />
+  <rect width="1200" height="790" fill="url(#grid-light)" />
+
+  <!-- Title -->
+  <text x="600" y="38" fill="#0f172a" font-size="20" font-weight="700" text-anchor="middle">Hình 2.16. Sơ đồ hoạt động: Điểm danh Thói quen theo ngày &amp; Tính chuỗi Streak</text>
+
+  <rect x="30" y="64" width="380" height="702" fill="#fafcff" stroke="#cbd5e1" stroke-width="1.3" />
+  <rect x="30" y="64" width="380" height="42" fill="#1e3a5f" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="220" y="90" fill="#ffffff" font-size="14.5" font-weight="700" text-anchor="middle">Người dùng (Client App)</text>
+  <rect x="410" y="64" width="380" height="702" fill="#fafcff" stroke="#cbd5e1" stroke-width="1.3" />
+  <rect x="410" y="64" width="380" height="42" fill="#1e3a5f" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="600" y="90" fill="#ffffff" font-size="14.5" font-weight="700" text-anchor="middle">Máy chủ API (Express)</text>
+  <rect x="790" y="64" width="380" height="702" fill="#fafcff" stroke="#cbd5e1" stroke-width="1.3" />
+  <rect x="790" y="64" width="380" height="42" fill="#1e3a5f" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="980" y="90" fill="#ffffff" font-size="14.5" font-weight="700" text-anchor="middle">CSDL PostgreSQL (lifehub_db)</text>
+  <polyline points="220,153 220,188" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="360,215 460,215" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="740,215 840,215" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="980,242 980,282 600,282 600,307" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="705,340 840,340" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <rect x="738.8" y="328" width="62.4" height="20" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9" />
+  <text x="770" y="342" fill="#1e293b" font-size="11.5" font-weight="600" text-anchor="middle">[Đã có]</text>
+  <polyline points="600,373 600,455 840,455" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <rect x="641.6" y="443" width="76.8" height="20" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9" />
+  <text x="680" y="457" fill="#1e293b" font-size="11.5" font-weight="600" text-anchor="middle">[Chưa có]</text>
+  <polyline points="980,367 980,405 1145,405 1145,505 600,505 600,528" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="980,482 980,505" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="740,555 840,555" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="980,582 980,655 360,655" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <polyline points="220,682 220,725" fill="none" stroke="#334155" stroke-width="1.7" marker-end="url(#arrow-light)" />
+  <circle cx="220" cy="140" r="13" fill="#0f172a" />
+  <rect x="80" y="188" width="280" height="54" rx="12" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" />
+  <text x="220" y="210.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Nhấn nút Điểm danh thói quen</text>
+  <text x="220" y="227.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">trên trang Nhắc nhở (/reminders)</text>
+  <rect x="460" y="188" width="280" height="54" rx="12" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" />
+  <text x="600" y="210.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Nhận POST /api/habits/:id/toggle-log</text>
+  <text x="600" y="227.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Xác định targetDate (hôm nay)</text>
+  <rect x="840" y="188" width="280" height="54" rx="12" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" />
+  <text x="980" y="210.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Kiểm tra habit_logs theo</text>
+  <text x="980" y="227.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">UNIQUE(habit_id, log_date)</text>
+  <polygon points="600,307 705,340 600,373 495,340" fill="#fefce8" stroke="#d97706" stroke-width="1.8" />
+  <text x="600" y="336.0" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">Đã có bản ghi</text>
+  <text x="600" y="352.5" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">ngày hôm nay?</text>
+  <rect x="840" y="313" width="280" height="54" rx="12" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" />
+  <text x="980" y="335.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">UPDATE habit_logs SET</text>
+  <text x="980" y="352.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">completed = NOT completed</text>
+  <rect x="840" y="428" width="280" height="54" rx="12" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" />
+  <text x="980" y="450.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">INSERT INTO habit_logs</text>
+  <text x="980" y="467.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">(completed = TRUE)</text>
+  <rect x="460" y="528" width="280" height="54" rx="12" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" />
+  <text x="600" y="550.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">calculateStreak(): Quét chuỗi ngày</text>
+  <text x="600" y="567.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">liên tiếp &amp; cập nhật best_streak</text>
+  <rect x="840" y="528" width="280" height="54" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+  <text x="980" y="550.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">UPDATE habits SET</text>
+  <text x="980" y="567.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">streak = $1, best_streak = $2</text>
+  <rect x="80" y="628" width="280" height="54" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+  <text x="220" y="650.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">Hiển thị trạng thái đã điểm danh</text>
+  <text x="220" y="667.9" fill="#0f172a" font-size="13" font-weight="500" text-anchor="middle">&amp; cập nhật chuỗi Streak mới</text>
+  <circle cx="220" cy="740" r="15" fill="none" stroke="#0f172a" stroke-width="2.2" />
+  <circle cx="220" cy="740" r="9" fill="#0f172a" />
+</svg>

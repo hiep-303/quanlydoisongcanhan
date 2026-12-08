@@ -1,22 +1,27 @@
 require('dotenv').config();
 const app = require('./src/app');
+const { initSchema } = require('./src/config/db');
 const { seedDatabase } = require('./src/services/seedService');
 
 const PORT = process.env.PORT || 5000;
 
-try {
-  // Initialize and seed default accounts & sample data
-  seedDatabase();
+async function startServer() {
+  try {
+    // Ensure PostgreSQL schema exists and seed default accounts if needed
+    await initSchema();
+    await seedDatabase();
 
-  app.listen(PORT, () => {
-    console.log(`=======================================================`);
-    console.log(`🚀 LifeHub Server đang chạy tại: http://localhost:${PORT}`);
-    console.log(`🏥 Health check: http://localhost:${PORT}/health`);
-    console.log(`👤 Admin: admin@lifehub.vn | Mật khẩu: Admin@123`);
-    console.log(`👤 Demo User: user@lifehub.vn | Mật khẩu: User@123`);
-    console.log(`=======================================================`);
-  });
-} catch (err) {
-  console.error('Không thể khởi động server:', err);
-  process.exit(1);
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`=======================================================`);
+      console.log(`🚀 LifeHub Server (PostgreSQL) đang chạy tại: http://localhost:${PORT}`);
+      console.log(`🐘 PostgreSQL: ${process.env.PGHOST || 'localhost'}:${process.env.PGPORT || 5433}/${process.env.PGDATABASE || 'lifehub_db'}`);
+      console.log(`🏥 Health check: http://localhost:${PORT}/health`);
+      console.log(`=======================================================`);
+    });
+  } catch (err) {
+    console.error('❌ Không thể khởi động server:', err);
+    process.exit(1);
+  }
 }
+
+startServer();

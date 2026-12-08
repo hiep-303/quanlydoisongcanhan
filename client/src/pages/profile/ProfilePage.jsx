@@ -130,7 +130,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', maxWidth: '850px', margin: '0 auto' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', maxWidth: '850px', margin: '0 auto', paddingBottom: '48px' }}>
       {/* Header */}
       <div>
         <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Hồ Sơ Cá Nhân</h2>
@@ -178,7 +178,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
             <div className="form-group">
               <label className="form-label">Họ và tên *</label>
               <input
@@ -202,7 +202,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
             <div className="form-group">
               <label className="form-label">Số điện thoại</label>
               <input
@@ -263,7 +263,7 @@ export default function ProfilePage() {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
             <div className="form-group">
               <label className="form-label">Mật khẩu mới (tối thiểu 6 ký tự) *</label>
               <input

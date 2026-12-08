@@ -1,620 +1,578 @@
 import React, { useState, useEffect } from 'react';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { api } from '../../services/api';
-import {
-  Plus,
-  Search,
-  Filter,
-  CheckCircle2,
-  Circle,
-  Clock,
-  AlertCircle,
-  Trash2,
-  Edit2,
-  Calendar,
-  Layers,
-  List,
-  Kanban,
-  Tag,
-  Flag,
-  X
-} from 'lucide-react';
+import TasksOverview from './TasksOverview';
+import NewTaskView from './NewTaskView';
+import DailyScheduleView from './DailyScheduleView';
+
+function formatCompletedDateTime(dateInput = new Date()) {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return '';
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mo = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  return `${hh}:${mm} · ${dd}/${mo}/${yyyy}`;
+}
+
+function calculateProgressFromSubtasks(subtasks = []) {
+  if (!subtasks || subtasks.length === 0) return 0;
+  const doneCount = subtasks.filter((s) => s.completed).length;
+  return Math.round((doneCount / subtasks.length) * 100);
+}
+
+const dedupeById = (items) => {
+  if (!Array.isArray(items)) return [];
+  const seen = new Set();
+  return items.filter((item) => {
+    if (!item || item.id == null) return false;
+    const key = String(item.id);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+const isSampleTask = (t) => {
+  if (!t || !t.id) return true;
+  const idStr = String(t.id);
+  return (
+    idStr.startsWith('ov_') ||
+    idStr.startsWith('sch_') ||
+    idStr.startsWith('mock_') ||
+    idStr.startsWith('sample_') ||
+    Boolean(t.isMock) ||
+    Boolean(t.isSample)
+  );
+};
 
 export default function TasksPage() {
-  const [tasks, setTasks] = useState([]);
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [viewMode, setViewMode] = useState('list'); // 'list' | 'kanban'
+  const outletCtx = useOutletContext();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  // Filters & Search
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [priorityFilter, setPriorityFilter] = useState('all');
-  const [categoryFilter, setCategoryFilter] = useState('all');
-  const [sortBy, setSortBy] = useState('due_date');
-
-  // Modal create/edit
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingTask, setEditingTask] = useState(null);
-  const [formTitle, setFormTitle] = useState('');
-  const [formDescription, setFormDescription] = useState('');
-  const [formDueDate, setFormDueDate] = useState('');
-  const [formPriority, setFormPriority] = useState('medium');
-  const [formCategory, setFormCategory] = useState('Công việc');
-  const [formStatus, setFormStatus] = useState('todo');
-
-  // Delete confirm modal
-  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
-
-  const fetchTasks = async () => {
-    try {
-      setLoading(true);
-      const params = new URLSearchParams();
-      if (statusFilter !== 'all') params.append('status', statusFilter);
-      if (priorityFilter !== 'all') params.append('priority', priorityFilter);
-      if (categoryFilter !== 'all') params.append('category', categoryFilter);
-      if (search) params.append('search', search);
-      params.append('sortBy', sortBy);
-
-      const [res, sRes] = await Promise.all([
-        api.get(`/tasks?${params.toString()}`),
-        api.get('/tasks/stats')
-      ]);
-
-      if (res.success) setTasks(res.data);
-      if (sRes.success) setStats(sRes.data);
-    } catch (err) {
-      console.error('Lỗi tải công việc:', err);
-    } finally {
-      setLoading(false);
-    }
+  const normalizeView = (v) => {
+    if (v === 'new' || v === 'new_task' || v === 'add' || v === 'new-task') return 'new-task';
+    if (v === 'schedule') return 'schedule';
+    return 'overview';
   };
+
+  // View state: 'overview' | 'schedule' | 'new-task'
+  const initialView = normalizeView(searchParams.get('view'));
+  const [currentView, setCurrentView] = useState(initialView);
+  const [previousView, setPreviousView] = useState('overview');
+
+  const now = new Date();
+  const [selectedDateObj, setSelectedDateObj] = useState({
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+    day: now.getDate()
+  });
+
+  const [overviewTasks, setOverviewTasks] = useState(() => {
+    try {
+      const stored = localStorage.getItem('lifehub_user_tasks');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          return dedupeById(parsed.filter((t) => !isSampleTask(t)));
+        }
+      }
+    } catch {}
+    return [];
+  });
+
+  const [scheduleTasks, setScheduleTasks] = useState(() => {
+    try {
+      const stored = localStorage.getItem('lifehub_user_schedules');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          return dedupeById(parsed.filter((s) => !isSampleTask(s)));
+        }
+      }
+    } catch {}
+    return [];
+  });
 
   useEffect(() => {
-    fetchTasks();
-  }, [statusFilter, priorityFilter, categoryFilter, sortBy]);
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    fetchTasks();
-  };
-
-  const openCreateModal = () => {
-    setEditingTask(null);
-    setFormTitle('');
-    setFormDescription('');
-    setFormDueDate('');
-    setFormPriority('medium');
-    setFormCategory('Công việc');
-    setFormStatus('todo');
-    setIsModalOpen(true);
-  };
-
-  const openEditModal = (t) => {
-    setEditingTask(t);
-    setFormTitle(t.title);
-    setFormDescription(t.description || '');
-    setFormDueDate(t.due_date || '');
-    setFormPriority(t.priority || 'medium');
-    setFormCategory(t.category || 'Công việc');
-    setFormStatus(t.status || 'todo');
-    setIsModalOpen(true);
-  };
-
-  const handleSaveTask = async (e) => {
-    e.preventDefault();
-    if (!formTitle.trim()) return;
-
     try {
-      const payload = {
-        title: formTitle,
-        description: formDescription,
-        due_date: formDueDate || null,
-        priority: formPriority,
-        category: formCategory,
-        status: formStatus
-      };
+      localStorage.setItem('lifehub_user_tasks', JSON.stringify(dedupeById(overviewTasks)));
+    } catch {}
+  }, [overviewTasks]);
 
-      if (editingTask) {
-        await api.patch(`/tasks/${editingTask.id}`, payload);
-      } else {
-        await api.post('/tasks', payload);
+  useEffect(() => {
+    try {
+      localStorage.setItem('lifehub_user_schedules', JSON.stringify(dedupeById(scheduleTasks)));
+    } catch {}
+  }, [scheduleTasks]);
+
+  useEffect(() => {
+    const viewParam = normalizeView(searchParams.get('view'));
+    setCurrentView(viewParam);
+  }, [searchParams]);
+
+  const [scheduleInitialFilter, setScheduleInitialFilter] = useState('all');
+
+  const switchView = (viewName, dateCandidate, initialFilter = 'all') => {
+    if (dateCandidate && typeof dateCandidate === 'object' && dateCandidate.day) {
+      setSelectedDateObj(dateCandidate);
+    }
+    if (viewName === 'schedule') {
+      setScheduleInitialFilter(initialFilter || 'all');
+    }
+    if (viewName === 'new-task') {
+      setPreviousView(currentView);
+    }
+    setCurrentView(viewName);
+    if (viewName === 'overview') {
+      setSearchParams({});
+    } else {
+      setSearchParams({ view: viewName });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Load any user-created tasks from backend to merge if needed
+  useEffect(() => {
+    const loadBackendTasks = async () => {
+      try {
+        const res = await api.get('/tasks');
+        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+          const customTasks = res.data.filter(t => !isSampleTask(t)).map((t) => ({
+            id: t.id,
+            title: t.title,
+            subtitle: t.description || 'Tác vụ cá nhân',
+            tag: `#${(t.category || 'Công_việc').replace(/\s+/g, '_')}`,
+            badgeIcon: 'task_alt',
+            badgeText: t.category || 'Công việc',
+            priority: t.priority === 'urgent' ? 'p1' : t.priority === 'high' ? 'p2' : 'p3',
+            due_date: t.due_date || null,
+            date: t.due_date && String(t.due_date).length >= 10 ? String(t.due_date).slice(0, 10) : null,
+            dateObj:
+              t.due_date && /^\d{4}-\d{2}-\d{2}/.test(String(t.due_date))
+                ? {
+                    year: Number(String(t.due_date).slice(0, 4)),
+                    month: Number(String(t.due_date).slice(5, 7)),
+                    day: Number(String(t.due_date).slice(8, 10))
+                  }
+                : null,
+            timeLabel: t.due_date ? (t.due_date.includes('T') ? t.due_date.substring(11, 16) : t.due_date) : 'Trong ngày',
+            completedAt: t.completed_at || null,
+            completedTime: t.completed_at
+              ? formatCompletedDateTime(t.completed_at)
+              : t.status === 'completed'
+              ? formatCompletedDateTime(t.updated_at || new Date())
+              : '',
+            progress: t.status === 'completed' ? 100 : 0,
+            status:
+              t.status === 'completed'
+                ? 'completed'
+                : t.status === 'in_progress'
+                ? 'in_progress'
+                : 'pending',
+            isToday: (() => {
+              if (!t.due_date || !/^\d{4}-\d{2}-\d{2}/.test(String(t.due_date))) return false;
+              const n = new Date();
+              const todayStr = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+              return String(t.due_date).slice(0, 10) === todayStr;
+            })(),
+            subtasks: t.subtasks || []
+          }));
+
+          setOverviewTasks((prev) => {
+            const backendIds = new Set(customTasks.map((item) => item.id));
+            const backendTitles = new Set(
+              customTasks.map((item) => String(item.title || '').trim().toLowerCase())
+            );
+            // Remove stale local duplicates that already exist in PostgreSQL (same id OR same title with temp local id)
+            const localOnly = prev.filter((item) => {
+              if (backendIds.has(item.id)) return false;
+              const normTitle = String(item.title || '').trim().toLowerCase();
+              const isTempLocalId = /^tsk_\d{13}$/.test(String(item.id || ''));
+              if (isTempLocalId && backendTitles.has(normTitle)) return false;
+              return true;
+            });
+            // Merge metadata (like timeLabel / tag / goalTitle) from local copy into matching backend task if present
+            const localByTitle = new Map();
+            prev.forEach((item) => {
+              const key = String(item.title || '').trim().toLowerCase();
+              if (key && !localByTitle.has(key)) localByTitle.set(key, item);
+            });
+            const mergedBackend = customTasks.map((bt) => {
+              const match = prev.find((p) => p.id === bt.id) || localByTitle.get(String(bt.title || '').trim().toLowerCase());
+              if (!match) return bt;
+              return {
+                ...bt,
+                tag: match.tag || bt.tag,
+                timeLabel: match.timeLabel && match.timeLabel.includes('-') ? match.timeLabel : bt.timeLabel,
+                goalId: match.goalId || bt.goalId,
+                goalTitle: match.goalTitle || bt.goalTitle
+              };
+            });
+            return [...mergedBackend, ...localOnly];
+          });
+        }
+      } catch (err) {
+        // Fallback to local state seamlessly
       }
-      setIsModalOpen(false);
-      fetchTasks();
-    } catch (err) {
-      alert(err.message || 'Lỗi lưu công việc.');
+    };
+    loadBackendTasks();
+  }, []);
+
+  // Completed tasks are locked and cannot be edited or reopened
+  const handleToggleOverviewTask = async (taskId) => {
+    const targetTask = overviewTasks.find((t) => t.id === taskId);
+    if (!targetTask || targetTask.status === 'completed') {
+      return;
+    }
+
+    const completedNow = new Date();
+    const completedStr = formatCompletedDateTime(completedNow);
+    setOverviewTasks((prev) =>
+      prev.map((t) => {
+        if (t.id !== taskId || t.status === 'completed') return t;
+        return {
+          ...t,
+          status: 'completed',
+          done: true,
+          progress: 100,
+          completedAt: completedNow.toISOString(),
+          completedTime: completedStr,
+          subtasks: (t.subtasks || []).map((s) => ({ ...s, completed: true }))
+        };
+      })
+    );
+    setScheduleTasks((prev) =>
+      prev.map((s) => {
+        const match =
+          s.taskId === taskId ||
+          s.id === taskId ||
+          (targetTask.title && s.title === targetTask.title);
+        if (!match) return s;
+        return { ...s, status: 'completed', completedTime: completedStr };
+      })
+    );
+
+    if (String(taskId).startsWith('tsk_')) {
+      try {
+        await api.patch(`/tasks/${taskId}/toggle`, {});
+      } catch {
+        // Ignore network errors for smooth UX
+      }
     }
   };
 
-  const handleToggleStatus = async (taskId) => {
-    try {
-      const res = await api.patch(`/tasks/${taskId}/toggle`, {});
-      if (res.success) {
-        setTasks(prev => prev.map(t => t.id === taskId ? res.data : t));
-        const sRes = await api.get('/tasks/stats');
-        if (sRes.success) setStats(sRes.data);
+  const handleChangeTaskStatus = async (taskId, nextStatus) => {
+    const targetTask = overviewTasks.find((t) => t.id === taskId);
+    if (!targetTask || targetTask.status === 'completed') {
+      return;
+    }
+
+    const completedNow = new Date();
+    const completedStr = formatCompletedDateTime(completedNow);
+    setOverviewTasks((prev) =>
+      prev.map((t) => {
+        if (t.id !== taskId || t.status === 'completed') return t;
+        return {
+          ...t,
+          status: nextStatus,
+          subtasks: [],
+          progress: nextStatus === 'completed' ? 100 : 0,
+          completedAt: nextStatus === 'completed' ? completedNow.toISOString() : t.completedAt,
+          completedTime: nextStatus === 'completed' ? completedStr : t.completedTime
+        };
+      })
+    );
+    if (nextStatus === 'completed') {
+      setScheduleTasks((prev) =>
+        prev.map((s) => {
+          const match =
+            s.taskId === taskId ||
+            s.id === taskId ||
+            (targetTask.title && s.title === targetTask.title);
+          if (!match) return s;
+          return { ...s, status: 'completed', completedTime: completedStr };
+        })
+      );
+    }
+
+    if (String(taskId).startsWith('tsk_')) {
+      try {
+        const apiStatus = nextStatus === 'pending' ? 'todo' : nextStatus;
+        await api.patch(`/tasks/${taskId}`, { status: apiStatus });
+      } catch {
+        // Ignore network errors for smooth UX
       }
-    } catch (err) {
-      console.error('Lỗi đổi trạng thái:', err);
     }
   };
 
-  const handleDeleteTask = async (taskId) => {
+  const handleToggleSubtask = (taskId, subtaskId) => {
+    setOverviewTasks((prev) =>
+      prev.map((t) => {
+        if (t.id !== taskId || t.status === 'completed') return t;
+        const nextSubtasks = (t.subtasks || []).map((s) =>
+          s.id === subtaskId ? { ...s, completed: !s.completed } : s
+        );
+        const nextProgress = calculateProgressFromSubtasks(nextSubtasks);
+        return {
+          ...t,
+          subtasks: nextSubtasks,
+          progress: nextProgress
+        };
+      })
+    );
+  };
+
+  const handleAddSubtask = (taskId, subtaskTitle) => {
+    if (!subtaskTitle || !subtaskTitle.trim()) return;
+    setOverviewTasks((prev) =>
+      prev.map((t) => {
+        if (t.id !== taskId || t.status === 'completed') return t;
+        const nextSubtasks = [
+          ...(t.subtasks || []),
+          {
+            id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            title: subtaskTitle.trim(),
+            completed: false
+          }
+        ];
+        const nextProgress = calculateProgressFromSubtasks(nextSubtasks);
+        return {
+          ...t,
+          subtasks: nextSubtasks,
+          progress: nextProgress
+        };
+      })
+    );
+  };
+
+  const handleToggleScheduleTask = (taskId) => {
+    const completedNow = new Date();
+    const completedStr = formatCompletedDateTime(completedNow);
+    const targetSch = scheduleTasks.find((s) => s.id === taskId || s.taskId === taskId);
+    setScheduleTasks((prev) =>
+      prev.map((t) => {
+        if ((t.id !== taskId && t.taskId !== taskId) || t.status === 'completed') return t;
+        return { ...t, status: 'completed', completedTime: completedStr };
+      })
+    );
+    setOverviewTasks((prev) =>
+      prev.map((t) => {
+        const match =
+          t.id === taskId ||
+          (targetSch?.taskId && t.id === targetSch.taskId) ||
+          (targetSch?.title && t.title === targetSch.title);
+        if (!match || t.status === 'completed') return t;
+        return {
+          ...t,
+          status: 'completed',
+          done: true,
+          progress: 100,
+          completedAt: completedNow.toISOString(),
+          completedTime: completedStr
+        };
+      })
+    );
+    const backendId = targetSch?.taskId || taskId;
+    if (String(backendId).startsWith('tsk_')) {
+      api.patch(`/tasks/${backendId}/toggle`, {}).catch(() => {});
+    }
+  };
+
+  const handleCreateTask = async (taskPayload) => {
+    const newId = `tsk_${Date.now()}`;
+    const targetDateObj = taskPayload.dateObj || selectedDateObj || {
+      year: new Date().getFullYear(),
+      month: new Date().getMonth() + 1,
+      day: new Date().getDate()
+    };
+    const dateKey = `${targetDateObj.year}-${String(targetDateObj.month).padStart(2, '0')}-${String(targetDateObj.day).padStart(2, '0')}`;
+    const nowLocal = new Date();
+    const isTaskToday =
+      targetDateObj.year === nowLocal.getFullYear() &&
+      targetDateObj.month === nowLocal.getMonth() + 1 &&
+      targetDateObj.day === nowLocal.getDate();
+
+    const newOvItem = {
+      id: newId,
+      goalId: taskPayload.goalId || null,
+      goalTitle: taskPayload.goalTitle || null,
+      title: taskPayload.title,
+      subtitle: taskPayload.goalTitle ? `🎯 Mục tiêu: ${taskPayload.goalTitle}` : `Khung giờ tập trung (${taskPayload.durationMinutes} phút)`,
+      tag: taskPayload.tag || '#Công_việc',
+      badgeIcon: taskPayload.priority === 'p1' ? 'warning' : 'bolt',
+      badgeText: taskPayload.priority === 'p1' ? 'P1 • Khẩn cấp' : (taskPayload.goalTitle || 'Phiên tập trung'),
+      priority: taskPayload.priority,
+      date: dateKey,
+      due_date: `${dateKey}T${taskPayload.startTime || '09:00'}:00`,
+      dateObj: targetDateObj,
+      timeLabel: `${taskPayload.startTime} - ${taskPayload.endTime}`,
+      progress: 0,
+      status: 'in_progress',
+      isToday: isTaskToday,
+      subtasks: []
+    };
+
+    const newSchItem = {
+      id: `sch_${Date.now()}`,
+      goalId: taskPayload.goalId || null,
+      goalTitle: taskPayload.goalTitle || null,
+      date: dateKey,
+      due_date: `${dateKey}T${taskPayload.startTime || '09:00'}:00`,
+      dateObj: targetDateObj,
+      startTime: taskPayload.startTime,
+      endTime: taskPayload.endTime,
+      title: taskPayload.title,
+      description: taskPayload.goalTitle ? `Công việc thuộc mục tiêu: ${taskPayload.goalTitle}` : `Phiên làm việc tập trung ${taskPayload.durationMinutes} phút.`,
+      durationLabel: `${taskPayload.durationMinutes} phút`,
+      tag: taskPayload.tag || '#Công_việc',
+      priority: taskPayload.priority,
+      status: 'pending'
+    };
+
+    let savedTaskId = newId;
+    try {
+      const apiRes = await api.post('/tasks', {
+        title: taskPayload.title,
+        description: `Khung giờ: ${taskPayload.startTime} - ${taskPayload.endTime}`,
+        due_date: `${dateKey}T${taskPayload.startTime || '09:00'}:00`,
+        priority:
+          taskPayload.priority === 'p1'
+            ? 'urgent'
+            : taskPayload.priority === 'p2'
+            ? 'high'
+            : 'medium',
+        category: (taskPayload.tag || 'Công việc').replace(/^#/, '').replace(/_/g, ' '),
+        status: 'in_progress'
+      });
+      if (apiRes?.data?.id) {
+        savedTaskId = apiRes.data.id;
+      }
+    } catch {
+      // Offline / local state fallback
+    }
+
+    const finalOvItem = { ...newOvItem, id: savedTaskId };
+    const finalSchItem = { ...newSchItem, taskId: savedTaskId };
+
+    setSelectedDateObj(targetDateObj);
+    setOverviewTasks((prev) => [finalOvItem, ...prev.filter((t) => t.id !== savedTaskId)]);
+    setScheduleTasks((prev) => [...prev, finalSchItem]);
+
+    switchView(previousView || 'overview');
+  };
+
+  const handleDeleteOverviewTask = async (taskId) => {
+    const targetTask = overviewTasks.find((t) => t.id === taskId);
+    setOverviewTasks((prev) => prev.filter((t) => t.id !== taskId));
+    setScheduleTasks((prev) =>
+      prev.filter(
+        (s) =>
+          s.taskId !== taskId &&
+          s.id !== taskId &&
+          !(targetTask?.title && s.title === targetTask.title)
+      )
+    );
     try {
       await api.delete(`/tasks/${taskId}`);
-      setDeleteConfirmId(null);
-      fetchTasks();
-    } catch (err) {
-      alert(err.message || 'Lỗi xóa công việc.');
+    } catch {
+      // Local-only task or offline fallback
     }
   };
 
-  const getPriorityBadge = (p) => {
-    switch (p) {
-      case 'urgent': return <span className="badge badge-danger">Khẩn cấp</span>;
-      case 'high': return <span className="badge badge-warning">Ưu tiên cao</span>;
-      case 'medium': return <span className="badge badge-primary">Trung bình</span>;
-      default: return <span className="badge badge-info">Thấp</span>;
-    }
-  };
+  // Unified schedule list: combine scheduleTasks with any overviewTasks not yet represented
+  const unifiedScheduleTasks = (() => {
+    const representedIds = new Set();
+    const representedKeys = new Set();
+    const syncedSchedule = scheduleTasks.map((s) => {
+      const ov = overviewTasks.find(
+        (o) => o.id === s.taskId || o.id === s.id || (o.title === s.title && o.date === s.date)
+      );
+      if (ov) {
+        representedIds.add(ov.id);
+        representedKeys.add(`${String(ov.title || '').trim().toLowerCase()}|${ov.date || ''}`);
+        return {
+          ...s,
+          taskId: ov.id,
+          date: ov.date || s.date,
+          dateObj: ov.dateObj || s.dateObj,
+          due_date: ov.due_date || s.due_date,
+          status: ov.status === 'completed' ? 'completed' : s.status,
+          completedTime: ov.completedTime || s.completedTime || ''
+        };
+      }
+      representedKeys.add(`${String(s.title || '').trim().toLowerCase()}|${s.date || ''}`);
+      return s;
+    });
 
-  const getStatusBadge = (s) => {
-    switch (s) {
-      case 'completed': return <span className="badge badge-success">Đã hoàn thành</span>;
-      case 'in_progress': return <span className="badge badge-warning">Đang làm</span>;
-      case 'cancelled': return <span className="badge badge-danger">Đã hủy</span>;
-      default: return <span className="badge badge-primary">Cần làm</span>;
-    }
-  };
+    const extraFromOverview = overviewTasks
+      .filter((ov) => {
+        if (representedIds.has(ov.id)) return false;
+        const k = `${String(ov.title || '').trim().toLowerCase()}|${ov.date || ''}`;
+        return !representedKeys.has(k);
+      })
+      .map((ov) => {
+        const rangeMatch = String(ov.timeLabel || '').match(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/);
+        const singleMatch = String(ov.timeLabel || '').match(/(\d{1,2}:\d{2})/);
+        const startT = rangeMatch ? rangeMatch[1] : singleMatch ? singleMatch[1] : '09:00';
+        const endT = rangeMatch ? rangeMatch[2] : '';
+        return {
+          id: ov.id,
+          taskId: ov.id,
+          goalId: ov.goalId || null,
+          goalTitle: ov.goalTitle || null,
+          date: ov.date || null,
+          due_date: ov.due_date || null,
+          dateObj: ov.dateObj || null,
+          startTime: startT,
+          endTime: endT || startT,
+          title: ov.title,
+          description: ov.subtitle || 'Tác vụ cá nhân',
+          durationLabel: '60 phút',
+          tag: ov.tag || '#Công_việc',
+          priority: ov.priority || 'p3',
+          status: ov.status === 'completed' ? 'completed' : 'pending',
+          completedTime: ov.completedTime || ''
+        };
+      });
 
-  // Kanban buckets
-  const todoTasks = tasks.filter(t => t.status === 'todo');
-  const inProgressTasks = tasks.filter(t => t.status === 'in_progress');
-  const completedTasks = tasks.filter(t => t.status === 'completed');
+    return [...syncedSchedule, ...extraFromOverview];
+  })();
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Top Header & Actions */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-        <div>
-          <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Quản Lý Công Việc</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-            Tổng cộng: <strong>{stats?.total || 0}</strong> việc • Hoàn thành: <strong>{stats?.completed || 0}</strong> ({stats?.completionRate || 0}%) • Quá hạn: <strong style={{ color: 'var(--danger)' }}>{stats?.overdue || 0}</strong>
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          {/* View Mode Toggle */}
-          <div style={{ display: 'flex', backgroundColor: 'var(--bg-tertiary)', padding: '3px', borderRadius: 'var(--radius-md)' }}>
-            <button
-              className={`btn btn-sm ${viewMode === 'list' ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => setViewMode('list')}
-              title="Xem dạng danh sách"
-              id="view-mode-list-btn"
-            >
-              <List size={16} />
-              <span>Danh sách</span>
-            </button>
-            <button
-              className={`btn btn-sm ${viewMode === 'kanban' ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => setViewMode('kanban')}
-              title="Xem dạng bảng Kanban"
-              id="view-mode-kanban-btn"
-            >
-              <Kanban size={16} />
-              <span>Kanban</span>
-            </button>
-          </div>
-
-          <button className="btn btn-primary" onClick={openCreateModal} id="add-task-btn">
-            <Plus size={16} />
-            <span>Thêm công việc</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="card" style={{ padding: '16px 20px' }}>
-        <form onSubmit={handleSearchSubmit} style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'center' }}>
-          <div style={{ flex: 1, minWidth: '220px', position: 'relative' }}>
-            <input
-              type="text"
-              className="form-input"
-              style={{ paddingLeft: '38px' }}
-              placeholder="Tìm kiếm công việc theo tiêu đề, mô tả..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              id="task-search-input"
-            />
-            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-          </div>
-
-          <select
-            className="form-select"
-            style={{ width: 'auto', minWidth: '130px' }}
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            id="task-status-filter"
-          >
-            <option value="all">Tất cả trạng thái</option>
-            <option value="todo">Cần làm</option>
-            <option value="in_progress">Đang thực hiện</option>
-            <option value="completed">Đã hoàn thành</option>
-          </select>
-
-          <select
-            className="form-select"
-            style={{ width: 'auto', minWidth: '130px' }}
-            value={priorityFilter}
-            onChange={(e) => setPriorityFilter(e.target.value)}
-            id="task-priority-filter"
-          >
-            <option value="all">Tất cả mức ưu tiên</option>
-            <option value="urgent">Khẩn cấp</option>
-            <option value="high">Ưu tiên cao</option>
-            <option value="medium">Trung bình</option>
-            <option value="low">Thấp</option>
-          </select>
-
-          <select
-            className="form-select"
-            style={{ width: 'auto', minWidth: '130px' }}
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            id="task-category-filter"
-          >
-            <option value="all">Tất cả danh mục</option>
-            <option value="Công việc">Công việc</option>
-            <option value="Học tập">Học tập</option>
-            <option value="Cá nhân">Cá nhân</option>
-            <option value="Sức khỏe">Sức khỏe</option>
-            <option value="Tài chính">Tài chính</option>
-          </select>
-
-          <select
-            className="form-select"
-            style={{ width: 'auto', minWidth: '130px' }}
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            id="task-sort-by"
-          >
-            <option value="due_date">Sắp xếp: Ngày đến hạn</option>
-            <option value="priority">Sắp xếp: Độ ưu tiên</option>
-            <option value="created_at">Sắp xếp: Ngày tạo</option>
-          </select>
-
-          <button type="submit" className="btn btn-secondary btn-sm" id="apply-filter-btn">
-            Lọc
-          </button>
-        </form>
-      </div>
-
-      {/* Main Task View */}
-      {loading ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
-          Đang tải danh sách công việc...
-        </div>
-      ) : tasks.length === 0 ? (
-        <div className="card empty-state">
-          <Layers size={48} />
-          <h3 style={{ fontSize: '1.2rem', marginBottom: '8px' }}>Chưa tìm thấy công việc nào</h3>
-          <p style={{ maxWidth: '400px', margin: '0 auto 20px', fontSize: '0.9rem' }}>
-            Không có công việc nào khớp với bộ lọc hoặc bạn chưa tạo việc nào. Hãy thêm công việc mới ngay!
-          </p>
-          <button className="btn btn-primary" onClick={openCreateModal}>
-            <Plus size={16} /> Thêm công việc đầu tiên
-          </button>
-        </div>
-      ) : viewMode === 'list' ? (
-        /* List View */
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {tasks.map(t => (
-            <div
-              key={t.id}
-              className="card"
-              style={{
-                padding: '16px 20px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '14px',
-                borderLeft: t.status === 'completed' ? '4px solid var(--success)' : t.due_date && t.due_date < new Date().toISOString().split('T')[0] ? '4px solid var(--danger)' : '4px solid var(--primary)'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: 1, minWidth: '280px' }}>
-                <button
-                  className="btn btn-icon btn-sm"
-                  onClick={() => handleToggleStatus(t.id)}
-                  style={{
-                    backgroundColor: t.status === 'completed' ? 'var(--success)' : 'transparent',
-                    color: t.status === 'completed' ? '#fff' : 'var(--text-muted)',
-                    border: '2px solid',
-                    borderColor: t.status === 'completed' ? 'var(--success)' : 'var(--border-color)',
-                    borderRadius: '50%',
-                    width: '28px',
-                    height: '28px'
-                  }}
-                  title={t.status === 'completed' ? 'Đánh dấu chưa hoàn thành' : 'Đánh dấu hoàn thành'}
-                  id={`toggle-task-${t.id}`}
-                >
-                  <CheckCircle2 size={16} />
-                </button>
-
-                <div>
-                  <div style={{
-                    fontSize: '1rem',
-                    fontWeight: 700,
-                    textDecoration: t.status === 'completed' ? 'line-through' : 'none',
-                    color: t.status === 'completed' ? 'var(--text-muted)' : 'var(--text-primary)'
-                  }}>
-                    {t.title}
-                  </div>
-                  {t.description && (
-                    <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                      {t.description}
-                    </div>
-                  )}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '6px' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Tag size={12} /> {t.category}
-                    </span>
-                    {t.due_date && (
-                      <span style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        color: t.status !== 'completed' && t.due_date < new Date().toISOString().split('T')[0] ? 'var(--danger)' : 'inherit',
-                        fontWeight: t.status !== 'completed' && t.due_date < new Date().toISOString().split('T')[0] ? 700 : 'normal'
-                      }}>
-                        <Calendar size={12} /> Hạn: {t.due_date}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                {getPriorityBadge(t.priority)}
-                {getStatusBadge(t.status)}
-
-                <button
-                  className="btn btn-icon btn-secondary btn-sm"
-                  onClick={() => openEditModal(t)}
-                  title="Sửa công việc"
-                  id={`edit-task-${t.id}`}
-                >
-                  <Edit2 size={15} />
-                </button>
-
-                <button
-                  className="btn btn-icon btn-secondary btn-sm"
-                  onClick={() => setDeleteConfirmId(t.id)}
-                  title="Xóa công việc"
-                  style={{ color: 'var(--danger)' }}
-                  id={`delete-task-${t.id}`}
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+    <div className="velox-tasks w-full min-h-screen bg-surface text-on-surface">
+      {currentView === 'new-task' ? (
+        <NewTaskView
+          onClose={() => switchView(previousView || 'overview')}
+          onSaveTask={handleCreateTask}
+          onSelectDate={setSelectedDateObj}
+          selectedDateObj={selectedDateObj}
+        />
+      ) : currentView === 'schedule' ? (
+        <DailyScheduleView
+          initialFilter={scheduleInitialFilter}
+          onBack={() => switchView('overview')}
+          onOpenNewTask={(dateVal) => switchView('new-task', dateVal)}
+          onSelectDate={setSelectedDateObj}
+          onToggleScheduleTask={handleToggleScheduleTask}
+          scheduleTasks={unifiedScheduleTasks}
+          selectedDateObj={selectedDateObj}
+        />
       ) : (
-        /* Kanban View */
-        <div className="kanban-board">
-          {/* Column 1: Cần làm */}
-          <div className="kanban-column">
-            <div className="kanban-column-header">
-              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Circle size={16} color="var(--primary)" />
-                <span>Cần làm ({todoTasks.length})</span>
-              </span>
-            </div>
-            {todoTasks.map(t => (
-              <div key={t.id} className="kanban-card" onClick={() => openEditModal(t)}>
-                <div style={{ fontWeight: 700, fontSize: '0.92rem', marginBottom: '6px' }}>{t.title}</div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '10px' }}>
-                  {t.description}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  {getPriorityBadge(t.priority)}
-                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{t.due_date}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Column 2: Đang thực hiện */}
-          <div className="kanban-column">
-            <div className="kanban-column-header">
-              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Clock size={16} color="var(--warning)" />
-                <span>Đang thực hiện ({inProgressTasks.length})</span>
-              </span>
-            </div>
-            {inProgressTasks.map(t => (
-              <div key={t.id} className="kanban-card" onClick={() => openEditModal(t)}>
-                <div style={{ fontWeight: 700, fontSize: '0.92rem', marginBottom: '6px' }}>{t.title}</div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '10px' }}>
-                  {t.description}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  {getPriorityBadge(t.priority)}
-                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{t.due_date}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Column 3: Đã hoàn thành */}
-          <div className="kanban-column">
-            <div className="kanban-column-header">
-              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <CheckCircle2 size={16} color="var(--success)" />
-                <span>Đã hoàn thành ({completedTasks.length})</span>
-              </span>
-            </div>
-            {completedTasks.map(t => (
-              <div key={t.id} className="kanban-card" onClick={() => openEditModal(t)}>
-                <div style={{ fontWeight: 700, fontSize: '0.92rem', marginBottom: '6px', textDecoration: 'line-through', color: 'var(--text-muted)' }}>
-                  {t.title}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="badge badge-success">Xong</span>
-                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{t.category}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Modal Create/Edit Task */}
-      {isModalOpen && (
-        <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>
-                {editingTask ? 'Cập Nhật Công Việc' : 'Tạo Công Việc Mới'}
-              </h3>
-              <button className="btn btn-icon btn-secondary btn-sm" onClick={() => setIsModalOpen(false)}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveTask}>
-              <div className="modal-body">
-                <div className="form-group">
-                  <label className="form-label" htmlFor="task-title-input">Tiêu đề công việc *</label>
-                  <input
-                    id="task-title-input"
-                    type="text"
-                    className="form-input"
-                    placeholder="Ví dụ: Soạn thảo đề cương kế hoạch tháng..."
-                    value={formTitle}
-                    onChange={(e) => setFormTitle(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label" htmlFor="task-desc-input">Mô tả chi tiết</label>
-                  <textarea
-                    id="task-desc-input"
-                    className="form-textarea"
-                    rows={3}
-                    placeholder="Ghi chú thêm về các bước thực hiện, tài liệu tham khảo..."
-                    value={formDescription}
-                    onChange={(e) => setFormDescription(e.target.value)}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="task-duedate-input">Hạn hoàn thành</label>
-                    <input
-                      id="task-duedate-input"
-                      type="date"
-                      className="form-input"
-                      value={formDueDate}
-                      onChange={(e) => setFormDueDate(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="task-priority-input">Mức ưu tiên</label>
-                    <select
-                      id="task-priority-input"
-                      className="form-select"
-                      value={formPriority}
-                      onChange={(e) => setFormPriority(e.target.value)}
-                    >
-                      <option value="low">Thấp</option>
-                      <option value="medium">Trung bình</option>
-                      <option value="high">Ưu tiên cao</option>
-                      <option value="urgent">Khẩn cấp</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="task-category-input">Danh mục</label>
-                    <select
-                      id="task-category-input"
-                      className="form-select"
-                      value={formCategory}
-                      onChange={(e) => setFormCategory(e.target.value)}
-                    >
-                      <option value="Công việc">Công việc</option>
-                      <option value="Học tập">Học tập</option>
-                      <option value="Cá nhân">Cá nhân</option>
-                      <option value="Sức khỏe">Sức khỏe</option>
-                      <option value="Tài chính">Tài chính</option>
-                      <option value="Dự án">Dự án</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="task-status-input">Trạng thái</label>
-                    <select
-                      id="task-status-input"
-                      className="form-select"
-                      value={formStatus}
-                      onChange={(e) => setFormStatus(e.target.value)}
-                    >
-                      <option value="todo">Cần làm</option>
-                      <option value="in_progress">Đang thực hiện</option>
-                      <option value="completed">Đã hoàn thành</option>
-                      <option value="cancelled">Đã hủy</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" onClick={() => setIsModalOpen(false)}>
-                  Hủy
-                </button>
-                <button type="submit" className="btn btn-primary" id="save-task-btn">
-                  {editingTask ? 'Lưu thay đổi' : 'Tạo công việc'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Delete Confirmation Modal */}
-      {deleteConfirmId && (
-        <div className="modal-overlay" onClick={() => setDeleteConfirmId(null)}>
-          <div className="modal-content" style={{ maxWidth: '420px' }} onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 style={{ fontSize: '1.15rem', color: 'var(--danger)' }}>Xác nhận xóa công việc</h3>
-              <button className="btn btn-icon btn-secondary btn-sm" onClick={() => setDeleteConfirmId(null)}>
-                <X size={18} />
-              </button>
-            </div>
-            <div className="modal-body">
-              <p style={{ color: 'var(--text-secondary)' }}>
-                Bạn có chắc chắn muốn xóa vĩnh viễn công việc này không? Hành động này không thể hoàn tác.
-              </p>
-            </div>
-            <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={() => setDeleteConfirmId(null)}>
-                Hủy bỏ
-              </button>
-              <button
-                className="btn btn-danger"
-                onClick={() => handleDeleteTask(deleteConfirmId)}
-                id="confirm-delete-task-btn"
-              >
-                Xóa ngay
-              </button>
-            </div>
-          </div>
-        </div>
+        <TasksOverview
+          onAddSubtask={handleAddSubtask}
+          onChangeTaskStatus={handleChangeTaskStatus}
+          onDeleteTask={handleDeleteOverviewTask}
+          onOpenNewTask={(dateVal) => switchView('new-task', dateVal)}
+          onOpenSchedule={(dateVal, filterMode) => switchView('schedule', dateVal, filterMode)}
+          onOpenSidebar={outletCtx?.openSidebar}
+          onSelectDate={setSelectedDateObj}
+          onToggleSubtask={handleToggleSubtask}
+          onToggleTask={handleToggleOverviewTask}
+          selectedDateObj={selectedDateObj}
+          tasks={overviewTasks}
+        />
       )}
     </div>
   );

@@ -1,8 +1,8 @@
 const bcrypt = require('bcryptjs');
-const { queryOne, execute } = require('../config/db');
+const { queryOne, execute, parseJson } = require('../config/db');
 const { signToken } = require('../config/jwt');
 
-function register(req, res) {
+async function register(req, res) {
   try {
     const { name, email, password } = req.body;
 
@@ -10,8 +10,11 @@ function register(req, res) {
       return res.status(400).json({ success: false, message: 'Vui lòng điền đầy đủ họ tên, email và mật khẩu.' });
     }
 
+    const cleanName = String(name).trim();
+    const normalizedEmail = String(email).trim().toLowerCase();
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(normalizedEmail)) {
       return res.status(400).json({ success: false, message: 'Email không hợp lệ.' });
     }
 
@@ -19,8 +22,7 @@ function register(req, res) {
       return res.status(400).json({ success: false, message: 'Mật khẩu phải có ít nhất 6 ký tự.' });
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
-    const existing = queryOne('SELECT id FROM users WHERE email = ?', [normalizedEmail]);
+    const existing = await queryOne('SELECT id FROM users WHERE email = ?', [normalizedEmail]);
     if (existing) {
       return res.status(409).json({ success: false, message: 'Email này đã được đăng ký trong hệ thống.' });
     }
@@ -29,20 +31,20 @@ function register(req, res) {
     const userId = 'usr_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
     const now = new Date().toISOString();
 
-    execute(`
+    await execute(`
       INSERT INTO users (id, name, email, password_hash, role, timezone, language, theme, created_at, updated_at)
       VALUES (?, ?, ?, ?, 'user', 'Asia/Ho_Chi_Minh', 'vi', 'light', ?, ?)
-    `, [userId, name.trim(), normalizedEmail, passwordHash, now, now]);
+    `, [userId, cleanName, normalizedEmail, passwordHash, now, now]);
 
     // Create a welcome notification
-    execute(`
+    await execute(`
       INSERT INTO notifications (id, user_id, type, title, message, link, is_read, created_at)
-      VALUES (?, ?, 'system', 'Chào mừng bạn đến với LifeHub!', 'Bắt đầu ngày mới bằng việc thêm công việc, thói quen và ngân sách đầu tiên của bạn.', '/dashboard', 0, ?)
+      VALUES (?, ?, 'system', 'Chào mừng bạn đến với LifeHub!', 'Bắt đầu ngày mới bằng việc thêm công việc, thói quen và ngân sách đầu tiên của bạn.', '/dashboard', FALSE, ?)
     `, ['notif_' + Date.now(), userId, now]);
 
     const token = signToken({ id: userId, email: normalizedEmail, role: 'user' });
 
-    const user = queryOne('SELECT id, name, email, role, avatar_url, bio, timezone, language, theme, created_at FROM users WHERE id = ?', [userId]);
+    const user = await queryOne('SELECT id, name, email, role, avatar_url, bio, timezone, language, theme, created_at FROM users WHERE id = ?', [userId]);
 
     return res.status(201).json({
       success: true,
@@ -55,7 +57,7 @@ function register(req, res) {
   }
 }
 
-function login(req, res) {
+async function login(req, res) {
   try {
     const { email, password } = req.body;
 
@@ -63,15 +65,19 @@ function login(req, res) {
       return res.status(400).json({ success: false, message: 'Vui lòng nhập email và mật khẩu.' });
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
-    const user = queryOne('SELECT * FROM users WHERE email = ?', [normalizedEmail]);
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const user = await queryOne('SELECT * FROM users WHERE email = ?', [normalizedEmail]);
 
     if (!user) {
       return res.status(401).json({ success: false, message: 'Email hoặc mật khẩu không chính xác.' });
     }
 
     if (user.is_locked) {
-      return res.status(403).json({ success: false, message: 'Tài khoản của bạn đã bị khóa bởi Quản trị viên.' });
+      return res.status(403).json({
+        success: false,
+        code: 'ACCOUNT_LOCKED',
+        message: 'Tài khoản của bạn đã bị khóa bởi Quản trị viên.'
+      });
     }
 
     const match = bcrypt.compareSync(password, user.password_hash);
@@ -92,7 +98,7 @@ function login(req, res) {
       timezone: user.timezone,
       language: user.language,
       theme: user.theme,
-      notification_prefs: JSON.parse(user.notification_prefs || '{}'),
+      notification_prefs: parseJson(user.notification_prefs, {}),
       created_at: user.created_at
     };
 
@@ -114,13 +120,13 @@ function me(req, res) {
   });
 }
 
-function forgotPassword(req, res) {
+async function forgotPassword(req, res) {
   const { email } = req.body;
   if (!email) {
     return res.status(400).json({ success: false, message: 'Vui lòng cung cấp email.' });
   }
 
-  const user = queryOne('SELECT id FROM users WHERE email = ?', [email.toLowerCase().trim()]);
+  const user = await queryOne('SELECT id FROM users WHERE email = ?', [email.toLowerCase().trim()]);
   if (!user) {
     // For privacy/security, we respond with success message anyway
     return res.json({
@@ -136,19 +142,19 @@ function forgotPassword(req, res) {
   });
 }
 
-function resetPassword(req, res) {
+async function resetPassword(req, res) {
   const { email, newPassword } = req.body;
   if (!email || !newPassword || newPassword.length < 6) {
     return res.status(400).json({ success: false, message: 'Mật khẩu mới phải có tối thiểu 6 ký tự.' });
   }
 
-  const user = queryOne('SELECT id FROM users WHERE email = ?', [email.toLowerCase().trim()]);
+  const user = await queryOne('SELECT id FROM users WHERE email = ?', [email.toLowerCase().trim()]);
   if (!user) {
     return res.status(404).json({ success: false, message: 'Không tìm thấy tài khoản với email này.' });
   }
 
   const newHash = bcrypt.hashSync(newPassword, 10);
-  execute('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?', [newHash, new Date().toISOString(), user.id]);
+  await execute('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?', [newHash, new Date().toISOString(), user.id]);
 
   return res.json({
     success: true,

@@ -165,17 +165,17 @@ export default function HabitsPage() {
               key={h.id}
               className="card"
               style={{
-                padding: '20px',
+                padding: '16px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
-                gap: '20px',
+                gap: '14px',
                 borderLeft: `5px solid ${h.color || '#10b981'}`
               }}
             >
               {/* Left Details */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: '260px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 240px', minWidth: 0 }}>
                 <button
                   className="btn btn-icon"
                   onClick={() => handleToggleLog(h.id, todayStr)}
@@ -185,31 +185,33 @@ export default function HabitsPage() {
                     border: '2px solid',
                     borderColor: h.completed_today ? 'var(--success)' : 'var(--border-color)',
                     borderRadius: '50%',
-                    width: '42px',
-                    height: '42px',
+                    width: '40px',
+                    height: '40px',
+                    flexShrink: 0,
                     transition: 'all 0.2s ease'
                   }}
                   title={h.completed_today ? 'Nhấn để hủy điểm danh hôm nay' : 'Nhấn để điểm danh hôm nay'}
                   id={`habit-toggle-${h.id}`}
                 >
-                  <CheckCircle2 size={24} />
+                  <CheckCircle2 size={22} />
                 </button>
 
-                <div>
+                <div style={{ minWidth: 0, flex: 1 }}>
                   <h3 style={{
-                    fontSize: '1.15rem',
+                    fontSize: '1.05rem',
                     fontWeight: 700,
                     textDecoration: h.completed_today ? 'line-through' : 'none',
-                    color: h.completed_today ? 'var(--text-muted)' : 'var(--text-primary)'
+                    color: h.completed_today ? 'var(--text-muted)' : 'var(--text-primary)',
+                    wordBreak: 'break-word'
                   }}>
                     {h.title}
                   </h3>
                   {h.description && (
-                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                    <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '2px', wordBreak: 'break-word' }}>
                       {h.description}
                     </p>
                   )}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '6px', fontSize: '0.8rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '0.78rem', flexWrap: 'wrap' }}>
                     <span style={{ color: 'var(--warning)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                       🔥 {h.streak} ngày liên tiếp
                     </span>
@@ -219,9 +221,17 @@ export default function HabitsPage() {
               </div>
 
               {/* Center: 7-Day History Matrix */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginRight: '6px' }}>
-                  7 ngày qua:
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                overflowX: 'auto',
+                maxWidth: '100%',
+                padding: '4px 2px',
+                WebkitOverflowScrolling: 'touch'
+              }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', marginRight: '4px' }}>
+                  7 ngày:
                 </div>
                 {past7Days.map(dStr => {
                   const logMatch = h.past_logs?.find(l => l.log_date === dStr && l.completed === 1);
@@ -232,16 +242,17 @@ export default function HabitsPage() {
                       key={dStr}
                       onClick={() => handleToggleLog(h.id, dStr)}
                       style={{
-                        width: '32px',
-                        height: '32px',
+                        width: '30px',
+                        height: '30px',
                         borderRadius: '8px',
+                        flexShrink: 0,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         backgroundColor: logMatch ? (h.color || '#10b981') : 'var(--bg-tertiary)',
                         color: logMatch ? '#fff' : 'var(--text-muted)',
                         cursor: 'pointer',
-                        fontSize: '0.72rem',
+                        fontSize: '0.7rem',
                         fontWeight: 700,
                         border: isToday ? '2px solid var(--primary)' : '1px solid var(--border-color)',
                         transition: 'transform 0.15s ease'
@@ -255,7 +266,7 @@ export default function HabitsPage() {
               </div>
 
               {/* Right: Actions */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
                 <button className="btn btn-icon btn-secondary btn-sm" onClick={() => openEditModal(h)}>
                   <Edit2 size={15} />
                 </button>

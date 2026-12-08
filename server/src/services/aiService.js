@@ -6,38 +6,40 @@ async function processUserPrompt(userId, prompt, userPrefs = {}) {
   const currentMonth = todayStr.substring(0, 7);
 
   // 1. Gather real user context from database
-  const tasks = queryAll(`
+  const tasks = await queryAll(`
     SELECT title, priority, status, due_date, category 
     FROM tasks WHERE user_id = ? 
     ORDER BY CASE priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END, due_date ASC
     LIMIT 20
   `, [userId]);
 
-  const overdueTasks = tasks.filter(t => t.status !== 'completed' && t.due_date && t.due_date < todayStr);
-  const todayTasks = tasks.filter(t => t.status !== 'completed' && t.due_date === todayStr);
+  const overdueTasks = tasks.filter(t => t.status !== 'completed' && t.due_date && String(t.due_date).slice(0, 10) < todayStr);
+  const todayTasks = tasks.filter(t => t.status !== 'completed' && t.due_date && String(t.due_date).slice(0, 10) === todayStr);
   const pendingTasks = tasks.filter(t => t.status !== 'completed');
 
-  const habits = queryAll('SELECT title, frequency, streak, best_streak FROM habits WHERE user_id = ?', [userId]);
+  const habits = await queryAll('SELECT title, frequency, streak, best_streak FROM habits WHERE user_id = ?', [userId]);
   
-  const goals = queryAll('SELECT title, progress, target_date, status FROM goals WHERE user_id = ?', [userId]);
+  const goals = await queryAll('SELECT title, progress, target_date, status FROM goals WHERE user_id = ?', [userId]);
 
-  const events = queryAll(`
+  const events = await queryAll(`
     SELECT title, start_time, end_time, location 
     FROM events WHERE user_id = ? AND start_time >= ? 
     ORDER BY start_time ASC LIMIT 5
   `, [userId, todayStr]);
 
-  const monthIncome = queryOne(`
-    SELECT SUM(amount) as s FROM transactions WHERE user_id = ? AND type = 'income' AND substr(date, 1, 7) = ?
-  `, [userId, currentMonth]).s || 0;
+  const monthIncomeRow = await queryOne(`
+    SELECT COALESCE(SUM(amount), 0) as s FROM transactions WHERE user_id = ? AND type = 'income' AND TO_CHAR(date, 'YYYY-MM') = ?
+  `, [userId, currentMonth]);
+  const monthIncome = monthIncomeRow?.s || 0;
 
-  const monthExpense = queryOne(`
-    SELECT SUM(amount) as s FROM transactions WHERE user_id = ? AND type = 'expense' AND substr(date, 1, 7) = ?
-  `, [userId, currentMonth]).s || 0;
+  const monthExpenseRow = await queryOne(`
+    SELECT COALESCE(SUM(amount), 0) as s FROM transactions WHERE user_id = ? AND type = 'expense' AND TO_CHAR(date, 'YYYY-MM') = ?
+  `, [userId, currentMonth]);
+  const monthExpense = monthExpenseRow?.s || 0;
 
-  const topExpenseCategory = queryOne(`
+  const topExpenseCategory = await queryOne(`
     SELECT category, SUM(amount) as s FROM transactions 
-    WHERE user_id = ? AND type = 'expense' AND substr(date, 1, 7) = ?
+    WHERE user_id = ? AND type = 'expense' AND TO_CHAR(date, 'YYYY-MM') = ?
     GROUP BY category ORDER BY s DESC LIMIT 1
   `, [userId, currentMonth]);
 

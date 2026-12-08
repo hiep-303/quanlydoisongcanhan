@@ -123,7 +123,7 @@ export default function NotificationsPage() {
       </div>
 
       {/* Filter Tabs */}
-      <div style={{ display: 'flex', gap: '8px' }}>
+      <div className="tabs-scrollable" style={{ paddingBottom: '4px' }}>
         <button
           className={`btn btn-sm ${filterRead === 'all' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setFilterRead('all')}
@@ -164,42 +164,45 @@ export default function NotificationsPage() {
               key={n.id}
               className="card"
               style={{
-                padding: '16px 20px',
+                padding: '14px 16px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: '16px',
+                flexWrap: 'wrap',
+                gap: '12px',
                 backgroundColor: n.is_read ? 'var(--bg-card)' : 'var(--primary-light)',
                 borderLeft: n.is_read ? '1px solid var(--border-color)' : '4px solid var(--primary)'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: '1 1 240px', minWidth: 0 }}>
                 <div style={{
-                  width: '40px',
-                  height: '40px',
+                  width: '38px',
+                  height: '38px',
                   borderRadius: '10px',
                   backgroundColor: 'var(--bg-tertiary)',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center'
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  marginTop: '2px'
                 }}>
                   {getNotifIcon(n.type)}
                 </div>
 
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: n.is_read ? 600 : 800, fontSize: '0.98rem' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: n.is_read ? 600 : 800, fontSize: '0.95rem', wordBreak: 'break-word' }}>
                     {n.title}
                   </div>
-                  <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '2px', wordBreak: 'break-word' }}>
                     {n.message}
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                     {n.created_at.substring(0, 16).replace('T', ' ')}
                   </div>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
                 {n.link && (
                   <button
                     className="btn btn-primary btn-sm"

@@ -1,61 +1,61 @@
 const { queryAll, queryOne } = require('../config/db');
 
-function getSummaryStats(req, res) {
+async function getSummaryStats(req, res) {
   try {
     const userId = req.user.id;
     const today = new Date().toISOString().split('T')[0];
     const currentMonth = today.substring(0, 7);
 
     // 1. Tasks Stats
-    const totalTasks = queryOne('SELECT COUNT(*) as c FROM tasks WHERE user_id = ?', [userId]).c;
-    const completedTasks = queryOne('SELECT COUNT(*) as c FROM tasks WHERE user_id = ? AND status = "completed"', [userId]).c;
-    const pendingTasks = queryOne('SELECT COUNT(*) as c FROM tasks WHERE user_id = ? AND status IN ("todo", "in_progress")', [userId]).c;
-    const overdueTasks = queryOne('SELECT COUNT(*) as c FROM tasks WHERE user_id = ? AND status != "completed" AND due_date < ?', [userId, today]).c;
+    const totalTasks = (await queryOne('SELECT COUNT(*) as c FROM tasks WHERE user_id = ?', [userId])).c;
+    const completedTasks = (await queryOne("SELECT COUNT(*) as c FROM tasks WHERE user_id = ? AND status = 'completed'", [userId])).c;
+    const pendingTasks = (await queryOne("SELECT COUNT(*) as c FROM tasks WHERE user_id = ? AND status IN ('todo', 'in_progress')", [userId])).c;
+    const overdueTasks = (await queryOne("SELECT COUNT(*) as c FROM tasks WHERE user_id = ? AND status != 'completed' AND due_date::date < ?::date", [userId, today])).c;
 
-    const tasksByPriority = queryAll(`
+    const tasksByPriority = await queryAll(`
       SELECT priority, COUNT(*) as count FROM tasks WHERE user_id = ? GROUP BY priority
     `, [userId]);
 
-    const tasksByCategory = queryAll(`
+    const tasksByCategory = await queryAll(`
       SELECT category, COUNT(*) as count FROM tasks WHERE user_id = ? GROUP BY category
     `, [userId]);
 
     // 2. Goals Stats
-    const totalGoals = queryOne('SELECT COUNT(*) as c FROM goals WHERE user_id = ?', [userId]).c;
-    const completedGoals = queryOne('SELECT COUNT(*) as c FROM goals WHERE user_id = ? AND status = "completed"', [userId]).c;
-    const activeGoals = queryOne('SELECT COUNT(*) as c FROM goals WHERE user_id = ? AND status = "in_progress"', [userId]).c;
-    const avgGoalProgress = queryOne('SELECT AVG(progress) as avg FROM goals WHERE user_id = ?', [userId]).avg || 0;
+    const totalGoals = (await queryOne('SELECT COUNT(*) as c FROM goals WHERE user_id = ?', [userId])).c;
+    const completedGoals = (await queryOne("SELECT COUNT(*) as c FROM goals WHERE user_id = ? AND status = 'completed'", [userId])).c;
+    const activeGoals = (await queryOne("SELECT COUNT(*) as c FROM goals WHERE user_id = ? AND status = 'in_progress'", [userId])).c;
+    const avgGoalProgress = (await queryOne('SELECT COALESCE(AVG(progress), 0) as avg FROM goals WHERE user_id = ?', [userId])).avg || 0;
 
     // 3. Habits Stats
-    const totalHabits = queryOne('SELECT COUNT(*) as c FROM habits WHERE user_id = ?', [userId]).c;
-    const maxStreak = queryOne('SELECT MAX(best_streak) as max FROM habits WHERE user_id = ?', [userId]).max || 0;
-    const totalCompletions = queryOne('SELECT COUNT(*) as c FROM habit_logs WHERE user_id = ? AND completed = 1', [userId]).c;
+    const totalHabits = (await queryOne('SELECT COUNT(*) as c FROM habits WHERE user_id = ?', [userId])).c;
+    const maxStreak = (await queryOne('SELECT COALESCE(MAX(best_streak), 0) as max FROM habits WHERE user_id = ?', [userId])).max || 0;
+    const totalCompletions = (await queryOne('SELECT COUNT(*) as c FROM habit_logs WHERE user_id = ? AND completed = TRUE', [userId])).c;
 
     // 4. Finance Stats (Current month)
-    const monthIncome = queryOne(`
-      SELECT SUM(amount) as s FROM transactions WHERE user_id = ? AND type = 'income' AND substr(date, 1, 7) = ?
-    `, [userId, currentMonth]).s || 0;
+    const monthIncome = (await queryOne(`
+      SELECT COALESCE(SUM(amount), 0) as s FROM transactions WHERE user_id = ? AND type = 'income' AND TO_CHAR(date, 'YYYY-MM') = ?
+    `, [userId, currentMonth])).s || 0;
 
-    const monthExpense = queryOne(`
-      SELECT SUM(amount) as s FROM transactions WHERE user_id = ? AND type = 'expense' AND substr(date, 1, 7) = ?
-    `, [userId, currentMonth]).s || 0;
+    const monthExpense = (await queryOne(`
+      SELECT COALESCE(SUM(amount), 0) as s FROM transactions WHERE user_id = ? AND type = 'expense' AND TO_CHAR(date, 'YYYY-MM') = ?
+    `, [userId, currentMonth])).s || 0;
 
     // 6-month financial history
-    const monthlyFinance = queryAll(`
+    const monthlyFinance = await queryAll(`
       SELECT 
-        substr(date, 1, 7) as month,
+        TO_CHAR(date, 'YYYY-MM') as month,
         SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END) as income,
         SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END) as expense
       FROM transactions
-      WHERE user_id = ? AND date >= date('now', '-6 months')
-      GROUP BY substr(date, 1, 7)
+      WHERE user_id = ? AND date >= CURRENT_DATE - INTERVAL '6 months'
+      GROUP BY TO_CHAR(date, 'YYYY-MM')
       ORDER BY month ASC
     `, [userId]);
 
     // Expense categories
-    const expenseCategories = queryAll(`
+    const expenseCategories = await queryAll(`
       SELECT category, SUM(amount) as total FROM transactions
-      WHERE user_id = ? AND type = 'expense' AND substr(date, 1, 7) = ?
+      WHERE user_id = ? AND type = 'expense' AND TO_CHAR(date, 'YYYY-MM') = ?
       GROUP BY category
       ORDER BY total DESC
     `, [userId, currentMonth]);
@@ -99,7 +99,7 @@ function getSummaryStats(req, res) {
   }
 }
 
-function exportCsvReport(req, res) {
+async function exportCsvReport(req, res) {
   try {
     const userId = req.user.id;
     const { type = 'transactions' } = req.query;
@@ -108,14 +108,14 @@ function exportCsvReport(req, res) {
     let fileName = '';
 
     if (type === 'tasks') {
-      const tasks = queryAll('SELECT title, category, priority, status, due_date, created_at FROM tasks WHERE user_id = ?', [userId]);
+      const tasks = await queryAll('SELECT title, category, priority, status, due_date, created_at FROM tasks WHERE user_id = ?', [userId]);
       fileName = `tasks_report_${Date.now()}.csv`;
       csvContent = 'Tiêu đề,Danh mục,Mức ưu tiên,Trạng thái,Hạn hoàn thành,Ngày tạo\n';
       tasks.forEach(t => {
         csvContent += `"${(t.title || '').replace(/"/g, '""')}","${t.category}","${t.priority}","${t.status}","${t.due_date || ''}","${t.created_at}"\n`;
       });
     } else if (type === 'habits') {
-      const habits = queryAll('SELECT title, frequency, streak, best_streak, created_at FROM habits WHERE user_id = ?', [userId]);
+      const habits = await queryAll('SELECT title, frequency, streak, best_streak, created_at FROM habits WHERE user_id = ?', [userId]);
       fileName = `habits_report_${Date.now()}.csv`;
       csvContent = 'Tên thói quen,Tần suất,Chuỗi hiện tại,Kỷ lục chuỗi,Ngày tạo\n';
       habits.forEach(h => {
@@ -123,7 +123,7 @@ function exportCsvReport(req, res) {
       });
     } else {
       // Default: transactions
-      const txs = queryAll('SELECT type, amount, category, date, payment_method, notes FROM transactions WHERE user_id = ? ORDER BY date DESC', [userId]);
+      const txs = await queryAll('SELECT type, amount, category, date, payment_method, notes FROM transactions WHERE user_id = ? ORDER BY date DESC', [userId]);
       fileName = `finance_transactions_${Date.now()}.csv`;
       csvContent = 'Loại,Số tiền (VND),Danh mục,Ngày,Phương thức,Ghi chú\n';
       txs.forEach(t => {

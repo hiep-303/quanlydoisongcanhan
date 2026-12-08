@@ -49,7 +49,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '800px', margin: '0 auto' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '800px', margin: '0 auto', paddingBottom: '32px' }}>
       <div>
         <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Cài Đặt Hệ Thống</h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
@@ -74,54 +74,6 @@ export default function SettingsPage() {
       )}
 
       <form onSubmit={handleSaveSettings} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-        {/* Appearance Theme */}
-        <div className="card">
-          <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginBottom: '16px' }}>Giao Diện & Màu Sắc</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <div
-              onClick={() => setTheme('light')}
-              style={{
-                padding: '18px',
-                borderRadius: 'var(--radius-md)',
-                border: '2px solid',
-                borderColor: theme === 'light' ? 'var(--primary)' : 'var(--border-color)',
-                backgroundColor: 'var(--bg-tertiary)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '14px'
-              }}
-            >
-              <Sun size={24} color="#f59e0b" />
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Giao diện Sáng (Light)</div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Phù hợp làm việc ban ngày</div>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setTheme('dark')}
-              style={{
-                padding: '18px',
-                borderRadius: 'var(--radius-md)',
-                border: '2px solid',
-                borderColor: theme === 'dark' ? 'var(--primary)' : 'var(--border-color)',
-                backgroundColor: 'var(--bg-tertiary)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '14px'
-              }}
-            >
-              <Moon size={24} color="#818cf8" />
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Giao diện Tối (Dark)</div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Giảm mỏi mắt ban đêm</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Language & Regional */}
         <div className="card">
           <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginBottom: '16px' }}>Ngôn Ngữ & Vùng</h3>
@@ -183,10 +135,12 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <button type="submit" className="btn btn-primary" disabled={saving} id="save-settings-btn">
-          <Save size={16} />
-          <span>{saving ? 'Đang lưu...' : 'Lưu tất cả cài đặt'}</span>
-        </button>
+        <div style={{ paddingTop: '10px', paddingBottom: '32px' }}>
+          <button type="submit" className="btn btn-primary" disabled={saving} id="save-settings-btn" style={{ minHeight: '48px', width: '100%', justifyContent: 'center' }}>
+            <Save size={16} />
+            <span>{saving ? 'Đang lưu...' : 'Lưu tất cả cài đặt'}</span>
+          </button>
+        </div>
       </form>
     </div>
   );

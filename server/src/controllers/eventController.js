@@ -1,6 +1,6 @@
 const { queryAll, queryOne, execute } = require('../config/db');
 
-function getEvents(req, res) {
+async function getEvents(req, res) {
   try {
     const userId = req.user.id;
     const { start, end, search } = req.query;
@@ -17,13 +17,13 @@ function getEvents(req, res) {
       params.push(end);
     }
     if (search) {
-      sql += ' AND (title LIKE ? OR description LIKE ? OR location LIKE ?)';
+      sql += ' AND (title ILIKE ? OR description ILIKE ? OR location ILIKE ?)';
       params.push(`%${search}%`, `%${search}%`, `%${search}%`);
     }
 
     sql += ' ORDER BY start_time ASC';
 
-    const events = queryAll(sql, params);
+    const events = await queryAll(sql, params);
     return res.json({ success: true, data: events });
   } catch (err) {
     console.error('Lỗi getEvents:', err);
@@ -31,12 +31,12 @@ function getEvents(req, res) {
   }
 }
 
-function getUpcomingEvents(req, res) {
+async function getUpcomingEvents(req, res) {
   try {
     const userId = req.user.id;
     const now = new Date().toISOString();
 
-    const events = queryAll(`
+    const events = await queryAll(`
       SELECT * FROM events 
       WHERE user_id = ? AND end_time >= ?
       ORDER BY start_time ASC
@@ -50,7 +50,7 @@ function getUpcomingEvents(req, res) {
   }
 }
 
-function createEvent(req, res) {
+async function createEvent(req, res) {
   try {
     const userId = req.user.id;
     const { title, description, start_time, end_time, location, color = '#6366f1', reminder_minutes = 15 } = req.body;
@@ -66,12 +66,12 @@ function createEvent(req, res) {
     const eventId = 'evt_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
     const now = new Date().toISOString();
 
-    execute(`
+    await execute(`
       INSERT INTO events (id, user_id, title, description, start_time, end_time, location, color, reminder_minutes, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [eventId, userId, title.trim(), description || '', start_time, end_time, location || '', color, reminder_minutes, now, now]);
 
-    const created = queryOne('SELECT * FROM events WHERE id = ?', [eventId]);
+    const created = await queryOne('SELECT * FROM events WHERE id = ?', [eventId]);
     return res.status(201).json({ success: true, message: 'Thêm sự kiện thành công!', data: created });
   } catch (err) {
     console.error('Lỗi createEvent:', err);
@@ -79,11 +79,11 @@ function createEvent(req, res) {
   }
 }
 
-function updateEvent(req, res) {
+async function updateEvent(req, res) {
   try {
     const { id } = req.params;
     const userId = req.user.id;
-    const existing = queryOne('SELECT * FROM events WHERE id = ? AND user_id = ?', [id, userId]);
+    const existing = await queryOne('SELECT * FROM events WHERE id = ? AND user_id = ?', [id, userId]);
 
     if (!existing) {
       return res.status(404).json({ success: false, message: 'Không tìm thấy sự kiện.' });
@@ -99,7 +99,7 @@ function updateEvent(req, res) {
 
     const now = new Date().toISOString();
 
-    execute(`
+    await execute(`
       UPDATE events SET
         title = COALESCE(?, title),
         description = COALESCE(?, description),
@@ -123,7 +123,7 @@ function updateEvent(req, res) {
       userId
     ]);
 
-    const updated = queryOne('SELECT * FROM events WHERE id = ?', [id]);
+    const updated = await queryOne('SELECT * FROM events WHERE id = ?', [id]);
     return res.json({ success: true, message: 'Cập nhật sự kiện thành công!', data: updated });
   } catch (err) {
     console.error('Lỗi updateEvent:', err);
@@ -131,17 +131,17 @@ function updateEvent(req, res) {
   }
 }
 
-function deleteEvent(req, res) {
+async function deleteEvent(req, res) {
   try {
     const { id } = req.params;
     const userId = req.user.id;
-    const existing = queryOne('SELECT id FROM events WHERE id = ? AND user_id = ?', [id, userId]);
+    const existing = await queryOne('SELECT id FROM events WHERE id = ? AND user_id = ?', [id, userId]);
 
     if (!existing) {
       return res.status(404).json({ success: false, message: 'Không tìm thấy sự kiện.' });
     }
 
-    execute('DELETE FROM events WHERE id = ? AND user_id = ?', [id, userId]);
+    await execute('DELETE FROM events WHERE id = ? AND user_id = ?', [id, userId]);
     return res.json({ success: true, message: 'Đã xóa sự kiện thành công.' });
   } catch (err) {
     console.error('Lỗi deleteEvent:', err);

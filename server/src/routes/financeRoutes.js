@@ -15,5 +15,6 @@ router.post('/budgets', financeController.setBudget);
 router.delete('/budgets/:id', financeController.deleteBudget);
 
 router.get('/analytics', financeController.getFinanceAnalytics);
+router.get('/annual-analytics', financeController.getAnnualFinanceAnalytics);
 
 module.exports = router;
