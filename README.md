@@ -128,9 +128,7 @@ npm run dev
 
 ---
 
-## 5. Tài khoản dùng thử (Demo Accounts)
 
-Hệ thống đã nạp sẵn dữ liệu thực tế và tài khoản thử nghiệm:
 
 | Tài khoản | Email | Mật khẩu | Quyền hạn |
 |---|---|---|---|
@@ -166,7 +164,7 @@ Hệ thống đã nạp sẵn dữ liệu thực tế và tài khoản thử ngh
 
 ---
 
-## 7. Danh sách API Backend chính (`/api`)
+## 6. Danh sách API Backend chính (`/api`)
 
 - **Xác thực:**
   - `POST /api/auth/register`: Đăng ký tài khoản
@@ -214,7 +212,7 @@ Hệ thống đã nạp sẵn dữ liệu thực tế và tài khoản thử ngh
 
 ---
 
-## 8. Trạng thái kiểm thử nghiệm thu (Checklist)
+## 7. Trạng thái kiểm thử nghiệm thu (Checklist)
 
 - [x] Có đầy đủ mã nguồn frontend và backend theo cấu trúc chuẩn.
 - [x] Cơ sở dữ liệu SQLite thật (`app.db`), bảng quan hệ, indexes và foreign keys.
